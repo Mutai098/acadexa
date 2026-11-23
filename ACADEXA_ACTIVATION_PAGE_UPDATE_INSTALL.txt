@@ -1,0 +1,59 @@
+ACADEXA ACTIVATION PAGE UPDATE
+================================
+
+This update improves the worker Telegram/activation page and keeps final
+activation-code issuance under administrator control.
+
+Worker page behavior:
+- Expired or already-used Telegram connection links are clearly identified.
+- A worker can generate a fresh, single-use Telegram connection link.
+- After the bot confirms the linked account and channel membership, the
+  Join Telegram channel control becomes disabled and shows confirmation.
+- The activation-code field appears only after Telegram account linking and
+  channel membership verification and an administrator has issued a code.
+- Expired final activation codes are clearly marked expired. Workers are
+  directed to the WhatsApp Help Desk to request administrator review/reissue.
+- The WhatsApp button opens a direct chat with a prefilled activation-help
+  message containing the worker ID.
+- The Telegram webhook handles chat_member updates for linked workers so
+  membership status is refreshed when they join or leave the channel.
+- The bot does not generate or email final activation codes. An administrator
+  must issue the code using the existing admin activation workflow.
+
+INSTALLATION
+------------
+1. Back up the project folder and database first.
+2. Extract this patch into C:\project\acadexa and allow the two files to
+   overwrite their existing copies:
+      app.py
+      templates\whatsapp_activation.html
+3. Do not replace .env, the database, uploads, backups, or .venv.
+4. Keep the existing Telegram settings in .env:
+      TELEGRAM_BOT_TOKEN
+      TELEGRAM_BOT_USERNAME
+      TELEGRAM_CHANNEL_ID
+      TELEGRAM_WEBHOOK_SECRET
+      ACADEXA_HELP_DESK_NUMBER
+5. Restart Flask after replacing the files.
+6. If the ngrok URL has not changed, the webhook can remain registered.
+   If the ngrok URL changes, run:
+      python configure_telegram_webhook.py
+7. Ensure the bot remains an administrator of the official channel and that
+   the webhook allowed_updates includes both message and chat_member.
+
+No database reset is required. The update uses the existing tables and
+preserves current users, assignments, payments, activation records and settings.
+
+TESTING
+-------
+Run inside the existing activated virtual environment:
+    python -m py_compile app.py
+
+Then test with a worker account:
+- Generate a Telegram connection link and open it immediately.
+- Let the 15-minute link expire and revisit the activation page; it should
+  show an expired message and a Generate new Telegram connection link button.
+- Connect Telegram and confirm that Join Telegram channel becomes disabled.
+- Ask an administrator to issue the final activation code.
+- Enter the code on the worker page.
+- Test WhatsApp Help Desk button and confirm the prefilled message is shown.

@@ -1,0 +1,15 @@
+Acadexa saved-assignment allocation fix
+
+Install by extracting this ZIP into the existing Acadexa project root (the folder containing app.py).
+
+Changes:
+- Adds an Allocate to worker action for saved, unallocated assignments in Admin > Task Management.
+- Adds a worker selector and deadline field to the saved assignment edit page.
+- Shows each eligible worker's total distinct allocated assignment count.
+- Keeps workers eligible for additional assignments after their first allocation.
+- Prevents reallocation of assignments already allocated or archived.
+- Keeps prepared-batch database writes atomic by sending in-app notifications only after commit.
+- Prevents post-commit notification/email errors from being reported as if the assignment had not been saved.
+- Adds a regression test for allocating a saved assignment to a worker who already has work.
+
+No database migration is required. Existing records, uploads, and .env are not included or modified.

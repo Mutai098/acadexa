@@ -1,0 +1,37 @@
+ACADEXA TELEGRAM ACCOUNT LINKING AND MEMBERSHIP VERIFICATION
+
+WHAT CHANGED
+- The worker no longer needs to enter a phone number for Telegram verification. The existing phone field remains an optional Acadexa contact / payout detail only.
+- A worker signs in to their Acadexa account, joins https://t.me/AcadexaKe, and generates a one-time Telegram bot deep link from the activation page.
+- The worker opens the bot and presses Start. The webhook securely links the Telegram numeric user ID to that Acadexa worker and checks actual channel membership with Telegram getChatMember.
+- The Telegram bot must be an administrator of the channel to reliably check membership for all members.
+- The Telegram user ID is unique across Acadexa worker accounts. Existing linked accounts cannot silently be replaced; Help Desk/admin must handle account-link changes.
+- The bot only links the Telegram account and verifies channel membership; it does not generate or send an activation code. After membership is confirmed, an administrator manually sets and emails the final task-unlocking code. If email delivery fails, the saved code remains available for administrator retry.
+- Telegram link tokens are single-use and expire after 15 minutes.
+
+CONFIGURATION
+1. Create or open the Acadexa bot using Telegram @BotFather.
+2. Add the bot to the official Acadexa channel https://t.me/AcadexaKe as an administrator. It needs permission to view channel members.
+3. Add these settings to the local .env (never share the token):
+   TELEGRAM_BOT_TOKEN=YOUR_BOT_TOKEN
+   TELEGRAM_BOT_USERNAME=YourAcadexaBotUsername
+   TELEGRAM_CHANNEL_ID=@AcadexaKe
+   TELEGRAM_WEBHOOK_SECRET=YOUR_RANDOM_SECRET_AT_LEAST_32_CHARACTERS
+   ACADEXA_PUBLIC_URL=https://your-public-https-domain
+4. Ensure the deployment has a publicly reachable HTTPS URL and the /telegram/webhook route is accessible.
+5. In the activated project virtual environment run:
+   python configure_telegram_webhook.py
+6. Restart Acadexa. Verify the bot is an administrator of the channel and that its username matches TELEGRAM_BOT_USERNAME.
+
+LOCAL DEVELOPMENT
+Telegram cannot call localhost directly. Use a secure HTTPS tunnel or a deployed HTTPS test instance for webhook testing. Do not expose .env or bot tokens in screenshots, logs, source control, or support messages.
+
+DATABASE
+The app applies additive startup migrations for users.telegram_user_id, users.telegram_username, users.telegram_linked_at and telegram_link_tokens. Existing phone numbers and account data are preserved. No reset is required.
+
+
+MEMBERSHIP LOSS AND TASK LOCK
+- The webhook must include both `message` and `chat_member` in `allowed_updates`, and the bot must remain an administrator of the official channel.
+- Telegram `chat_member` events automatically update Acadexa. A leave event clears task activation and the prior code, while preserving the worker account and history.
+- A later join event confirms membership again, but a fresh code must be issued and emailed by an administrator before tasks unlock.
+- No separate email OTP is sent for Telegram membership verification.

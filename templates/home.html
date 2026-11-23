@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Acadexa | Client Tasks. Worker Progress. Earnings.{% endblock %}
+{% block content %}
+<section class="hero acadexa-hero">
+  <div class="hero-copy">
+    <span class="eyebrow">A smarter way to work</span>
+    <h1>Turn your skills into <em>real opportunities.</em></h1>
+    <p>Acadexa connects capable workers with opportunities across subjects and education levels. Find work that matches your strengths, submit with confidence and follow your earnings in one place.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('register') }}">Create your account <span aria-hidden="true">→</span></a>
+      <a class="btn btn-outline" href="{{ url_for('login') }}">Log in</a>
+      {% if youtube_tutorial_url %}<a class="btn btn-quiet" href="{{ youtube_tutorial_url }}" target="_blank" rel="noopener">▶ How to get started</a>{% endif %}
+    </div>
+    <div class="trust-row"><span>✓ Admin-managed opportunities</span><span>✓ Clear task tracking</span><span>✓ Transparent earnings</span></div>
+  </div>
+  <div class="hero-art acadexa-art" aria-label="Acadexa workspace illustration">
+    <div class="acadexa-orbit"><img src="{{ url_for('static', filename='acadexa-icon-512.png') }}" alt="Acadexa symbol"></div>
+    <div class="acadexa-art-card"><span>YOUR ACADEXA WORKSPACE</span><strong>Learn. Contribute.<br>Grow.</strong><small>TASKS · PROGRESS · EARNINGS</small></div>
+    <div class="hero-floating-note"><b>One place</b><span>for your next opportunity</span></div>
+  </div>
+</section>
+<section class="section-head"><div><span class="eyebrow">How it works</span><h2>From joining to getting paid</h2></div><p>A simple process with account activation and task access managed through Acadexa.</p></section>
+<div class="steps">
+  <article><span class="step-num">01</span><div class="step-icon">✦</div><h3>Create an account</h3><p>Register your details and complete the activation steps to get started.</p></article>
+  <article><span class="step-num">02</span><div class="step-icon">▤</div><h3>Receive and activate</h3><p>After activation, view tasks allocated to you in My Tasks.</p></article>
+  <article><span class="step-num">03</span><div class="step-icon">↗</div><h3>Submit and earn</h3><p>Submit completed work, follow your earnings and track withdrawal progress.</p></article>
+</div>
+<section class="callout"><div><span class="eyebrow">Your skills have value</span><h2>Make every task count.</h2><p>Join Acadexa and discover opportunities with clear task and payment records.</p></div><a class="btn btn-white" href="{{ url_for('register') }}">Get started <span aria-hidden="true">→</span></a></section>
+{% endblock %}

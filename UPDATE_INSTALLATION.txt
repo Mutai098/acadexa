@@ -1,0 +1,38 @@
+ACADEXA – ALLOCATION FORM, TABLE WORKSPACE AND FRESH-START UPDATE
+
+1. Back up the current project folder.
+2. Keep your existing .env file and database connection settings.
+3. Extract this ZIP into your project folder, preserving .env and your local .venv.
+4. Install/refresh dependencies:
+      pip install -r requirements.txt
+5. Start the app once to apply additive schema changes:
+      python app.py
+
+OPTIONAL – RESET OLD WORK AND WORKER PAYMENT HISTORY
+The reset is destructive and is separate from normal startup. It preserves user/client accounts and all verification/activation statuses.
+
+1. Stop Acadexa and notification_worker.py.
+2. Run:
+      python backup_acadexa.py
+3. Verify the database dump and uploads ZIP in backups/.
+4. Run:
+      python reset_work_history.py --backup-confirmed --confirm RESET-ACADEXA-WORK-HISTORY
+5. Restart:
+      python app.py
+
+NEW ADMIN WORKFLOW
+- Task Repository: create and manage ready-made assignments.
+- Prepare Assignments: select client → subject → matching instructions → assignment titles; save the prepared list.
+- Allocate Prepared Assignments: select an eligible worker and enter each assignment's worker payable and deadline in the table.
+- Client–Worker Workspace: allocated work is displayed in a table, not cards. Open a row's work details to inspect progress and submissions.
+- Allocation Batches: review batches and add tasks to an existing worker/client batch.
+
+WORKER WORKFLOW
+- My Tasks: original assignment cards and original Handle Assignment workspace remain in place.
+- Upgrade and My Profile remain available from My Tasks.
+- Task History opens completed/submitted work and shows progress through review, billing, payment approval and payout.
+
+INITIAL ALLOCATION ELIGIBILITY
+Only workers with completed one-time administrator activation, verified email, enabled task access, saved education level and no existing assignments appear in the initial allocation dropdown. The server rechecks these rules at confirmation. Existing-worker Add Assignment is a separate worker-management workflow and rechecks account activation, email, task access, education and premium eligibility.
+
+The live database reset, real browser interaction, MySQL/PostgreSQL migration and Brevo delivery must be verified on the deployment machine. See PENDING_MODIFICATIONS_STATUS.md and UPDATE_AUDIT_REPORT.md.

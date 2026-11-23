@@ -1,0 +1,8 @@
+Acadexa billing and worker payment email workflow update
+
+1. Successful client billing does not send an email to the client. The client-facing billing event remains available as an in-app notification/workflow; the administrator continues to receive the consolidated billing reconciliation report.
+2. Workers receive in-app notifications when their assignment amounts are billed and added to pending assignment pay. No worker email is sent at the billing stage while approval is pending.
+3. When the administrator approves worker assignment pay, the system groups all approved assignment entries for each worker into one email. The email lists each assignment reference and approved amount, the total added in that approval, and the worker's current available balance after the transaction.
+4. Existing withdrawal emails and payout notices are unchanged.
+
+Deployment: preserve the existing .env and database. No database schema change is required for this email workflow adjustment.

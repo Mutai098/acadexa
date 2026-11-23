@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}Edit Task · Acadexa{% endblock %}{% block content %}
+<div class="page-heading"><span class="eyebrow">Administrator workspace</span><h1>Edit task</h1><p>Changes update the task brief while preserving existing worker claims and submissions.</p></div>
+<section class="panel admin-panel"><form method="post" enctype="multipart/form-data" class="form-grid">
+<label class="full">Title<input name="title" value="{{ assignment.title }}" required></label>
+<label>Country<select name="country" required>{% for c in countries %}<option {% if c==assignment.country %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+<label>State / Province / Region<input name="region" value="{{ assignment.region or '' }}"></label><label>Locality / County / City<input name="locality" value="{{ assignment.locality or '' }}"></label><label class="full">Institution<input name="institution" value="{{ assignment.institution or '' }}"></label>
+<label>Education level<input name="education_level" value="{{ assignment.education_level }}" required></label>
+<label>Subject<input name="subject" value="{{ assignment.subject }}" required></label>
+<label>Client name<input name="client_name" value="{{ assignment.client_name }}" required></label>
+<label>Client email<input type="email" name="client_email" value="{{ assignment.client_email }}" required></label>
+<label>Client reference<input name="client_reference" value="{{ assignment.client_reference or '' }}"></label>
+<label>Deadline<input type="datetime-local" name="deadline" value="{{ assignment.deadline or '' }}"></label>
+<label>Client price (USD)<input type="number" name="client_price" min=".01" step=".01" value="{{ assignment.client_price }}" required></label>
+<label>Worker payment (USD)<input type="number" name="worker_price" min=".01" step=".01" value="{{ assignment.worker_price }}" required></label>
+<label class="full">Questions and instructions<textarea name="description" rows="7">{{ assignment.description }}</textarea></label>
+<label class="full">Replace question file (optional)<input type="file" name="attachment" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip,.jpg,.jpeg,.png,.webp"><small>Current file: {{ assignment.attachment_path or 'No file uploaded' }}</small></label>
+<button class="btn btn-primary">Save changes</button><a class="btn btn-quiet" href="{{ url_for('admin_assignments') }}">Cancel</a>
+</form></section>
+<section class="panel admin-panel" id="allocate-task" style="margin-top:1.25rem">
+  <div class="panel-heading"><div><span class="eyebrow">Administrator action</span><h2>Allocate this saved assignment</h2><p>The assignment is already saved. Choose an eligible worker to assign it; previous assignments do not disqualify a worker.</p></div></div>
+  {% if allocation_claim %}
+    <div class="notice">This assignment has already been allocated to <strong>{{ allocation_claim.full_name }}</strong> ({{ allocation_claim.worker_code }}). It cannot be allocated again.</div>
+  {% elif allocation_archive %}
+    <div class="notice">This assignment is in the completed archive and cannot be allocated again.</div>
+  {% elif allocation_workers %}
+    <form method="post" action="{{ url_for('admin_allocate_existing_task',assignment_id=assignment.id) }}" class="form-grid">
+      <label class="full">Eligible worker<select name="worker_id" required><option value="">Choose a worker</option>{% for worker in allocation_workers %}<option value="{{ worker.id }}">{{ worker.full_name }} · {{ worker.worker_id }} · {{ worker.assignment_count }} assignment(s) · Premium Level {{ worker.premium_level or 0 }}</option>{% endfor %}</select><small>Workers remain eligible after allocation. The number shows their total distinct allocated assignments, including archived work.</small></label>
+      <label>Deadline<input type="datetime-local" name="deadline" value="{{ assignment.deadline or '' }}" required></label>
+      <input type="hidden" name="assigned_level" value="0">
+      <div class="form-actions full"><button class="btn btn-primary">Confirm and allocate assignment</button><a class="btn btn-quiet" href="{{ url_for('admin_assignments') }}">Cancel</a></div>
+    </form>
+  {% else %}
+    <div class="notice">No eligible workers are currently available. Workers must complete email verification, administrator activation and save their education level before they can receive assignments.</div>
+  {% endif %}
+</section>{% endblock %}

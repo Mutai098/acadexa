@@ -1,0 +1,30 @@
+ACADEXA RELEASE QA — 18 NOVEMBER 2026
+
+Base:
+- Continued from the supplied acadexa(2).zip project.
+- Preserved the Flask application structure, assignment submission/billing/earnings workflows, existing member/admin authentication and MySQL/PostgreSQL database adapters.
+- Removed the uploaded local .env and bundled virtual environment from the release archive. Configure secrets in your own local .env or hosting environment.
+
+Implemented:
+- Unactivated workers can browse open assignments and view assignment details.
+- Handle Assignment is the activation gate; claim and submission remain blocked until activation.
+- Activation flow captures a missing WhatsApp phone number, emails a 6-digit email verification code, records administrator-confirmed WhatsApp group membership, and checks a personal admin-issued activation code.
+- Activation codes are stored as password hashes, expire after 24 hours, are limited to five attempts, are single-use, and have a keyed fingerprint to prevent the same code being assigned to another account.
+- Administrator must explicitly confirm group membership before issuing a code.
+- Added an admin-only, idempotent generator for 1,000 open assignments across countries, education levels and subjects.
+- Improved member dashboard links, assignment activity/history, profile editing and profile picture upload.
+- Added My earnings navigation while retaining the existing email-verified withdrawal request flow.
+- Changing a worker's WhatsApp phone number resets WhatsApp activation so the new number must be verified again.
+- Updated README and removed obsolete JamboClass-specific setup notes.
+
+Checks completed in this build environment:
+- Python syntax compilation: passed.
+- Jinja template parsing for all HTML templates: passed.
+- Release archive inspection: passed.
+- Secret handling: local .env excluded from the release archive; .env.example retained.
+
+Not performed:
+- No live MySQL/XAMPP or PostgreSQL server was available for database migration testing.
+- No Brevo email was sent from this environment.
+- No real WhatsApp group membership can be automatically verified; this release intentionally relies on the administrator's manual membership check.
+- No browser-driven end-to-end test was possible here. Complete the local test checklist in README after configuring your database and Brevo.

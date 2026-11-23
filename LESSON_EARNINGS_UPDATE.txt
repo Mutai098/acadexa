@@ -1,0 +1,7 @@
+Acadexa earnings and withdrawal compatibility notes
+
+- The active assignment workflow records worker earnings after the client billing email is successfully sent.
+- Earnings remain pending until an administrator approves them, then become available for withdrawal.
+- The existing lesson_earning_records table and administrator lesson-earnings tools are retained for compatibility with older records. They are separate from the new assignment earnings ledger.
+- Workers can update their payout phone number on My earnings. Withdrawal requests require email verification and are processed manually by the administrator.
+- The application does not itself transfer funds.

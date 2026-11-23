@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sent Activation Codes · Acadexa<script>
+(()=>{const panel=document.getElementById('admin-sent-codes-live');if(!panel)return;let busy=false;setInterval(async()=>{if(busy||panel.contains(document.activeElement))return;busy=true;try{const r=await fetch(window.location.href,{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=new DOMParser().parseFromString(await r.text(),'text/html');const fresh=d.getElementById('admin-sent-codes-live');if(fresh)panel.innerHTML=fresh.innerHTML;}catch(_){}finally{busy=false;}},8000);})();
+</script>
+{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">Worker activation</span><h1>Send saved activation codes</h1><p>This is the post-delivery register. A worker appears here only after the activation code email was successfully sent. Codes remain pending until used and cannot be emailed again.</p><a href="{{ url_for('admin_activation_codes') }}">Search workers by Worker ID →</a></div>
+<section class="panel" id="admin-sent-codes-live">
+<div class="table-wrap"><table class="data-table"><thead><tr><th>Worker</th><th>Worker ID</th><th>Email / contact phone</th><th>Telegram identity / membership</th><th>Code delivery</th><th>Activation status</th></tr></thead><tbody>
+{% for c in codes %}<tr>
+<td>{{ c.full_name }}</td><td>{{ c.worker_id }}</td><td>{{ c.email }}<br>Contact / payout: {{ c.phone or '—' }}</td>
+<td>{% if c.telegram_username %}@{{ c.telegram_username }}<br>{% endif %}ID {{ c.telegram_user_id }}<br>{% if c.telegram_user_id and c.whatsapp_membership_confirmed %}<span class="status active">Bot verified</span>{% else %}<span class="status pending">Telegram link required</span>{% endif %}</td>
+<td><span class="status active">Sent</span><small>{{ c.admin_code_issued_at }}</small><small>Expires {{ c.admin_code_expires or '24 hours after delivery' }}</small></td>
+<td><span class="status pending">Pending — awaiting worker code entry</span></td>
+</tr>{% else %}<tr><td colspan="6">No sent activation codes are awaiting use.</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="notice">Workers disappear from this table automatically after successful activation-code use. If an email delivery fails, the worker stays in Telegram membership & personal activation codes so an administrator can retry the unsent code.</p>
+</section>
+{% endblock %}

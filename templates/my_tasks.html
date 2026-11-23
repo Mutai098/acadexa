@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My Tasks · Acadexa{% endblock %}
+{% block content %}
+{% if show_level0_upgrade %}
+<div class="task-modal-backdrop" id="level0-upgrade-modal" role="dialog" aria-modal="true" aria-labelledby="level0-upgrade-title">
+ <section class="task-modal-card">
+  <button type="button" class="task-modal-close" aria-label="Close upgrade reminder" onclick="document.getElementById('level0-upgrade-modal').remove();history.replaceState({},'',location.pathname)">×</button>
+  <span class="eyebrow">Keep growing on Acadexa</span>
+  <h2 id="level0-upgrade-title">Great work submitting your task!</h2>
+  <p>You are currently at Level 0. Upgrade your level to unlock access to more advanced tasks and earn more stars as you progress.</p>
+  <a class="btn btn-primary" href="{{ url_for('worker_upgrade') }}">Explore Level Upgrades →</a>
+ </section>
+</div>
+{% endif %}
+{% if paid_client_popup %}
+<div class="task-modal-backdrop" id="paid-client-task-modal" role="dialog" aria-modal="true" aria-labelledby="paid-client-task-title">
+ <section class="task-modal-card paid-client-modal">
+  <form method="post" action="{{ url_for('notification_mark_read',notification_id=paid_client_popup.id) }}" class="task-modal-dismiss"><input type="hidden" name="next" value="{{ url_for('my_assignments') }}"><button type="submit" aria-label="Dismiss paid client notification">×</button></form>
+  <span class="paid-client-badge">★ PAID CLIENT</span>
+  <h2 id="paid-client-task-title">{{ paid_client_popup.title }}</h2>
+  <p>{{ paid_client_popup.body }}</p>
+  <a class="btn btn-primary" href="{{ paid_client_popup.target_url or url_for('my_assignments') }}">Open My Tasks →</a>
+ </section>
+</div>
+{% endif %}
+<style>
+.task-modal-backdrop{position:fixed;inset:0;z-index:1100;background:rgba(10,24,20,.64);display:grid;place-items:center;padding:18px}.task-modal-card{position:relative;width:min(520px,100%);background:#fff;color:#172033;border-radius:18px;padding:30px;box-shadow:0 24px 80px #0005}.task-modal-card h2{font-size:1.45rem;margin:8px 0}.task-modal-card p{color:#64748b;line-height:1.55}.task-modal-close,.task-modal-dismiss button{position:absolute;right:12px;top:10px;border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:#64748b}.task-modal-dismiss{margin:0}.paid-client-badge{display:inline-block;padding:5px 9px;border-radius:999px;background:#fff1cf;color:#8a5200;font-size:11px;font-weight:800;letter-spacing:.04em}
+</style>
+<div class="page-heading"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap"><div><span class="eyebrow">Worker dashboard</span><h1>My Tasks</h1><p>Only tasks allocated to your Acadexa account appear here.</p></div><div class="admin-shortcuts" style="margin:0"><a href="{{ url_for('worker_upgrade') }}">Upgrade</a><a href="{{ url_for('profile') }}">My Profile</a><a href="{{ url_for('worker_task_history') }}">Task History</a></div></div></div>
+<div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"><article class="stat-card"><span>My Tasks</span><strong>{{ claims|length }}</strong><small>Allocated tasks</small></article></div>
+<section class="panel" style="margin-top:1rem"><div class="section-heading"><div><span class="eyebrow">Your allocated work</span><h2>My Tasks</h2><p class="muted" style="margin:.35rem 0 0">Currently working at <strong>Level {{ user.premium_level|default(0)|int + 1 }}</strong></p></div></div>
+{% if claims %}<div class="assignment-grid">
+{% for task in claims %}<article class="assignment-card">
+ <div class="assignment-card-top"><span class="assignment-subject">{{ task.subject or 'Task' }}</span><span class="status {{ 'active' if task.status in ['completed','billed'] else 'pending' }}">{% if task.status=='claimed' and task.deadline and task.deadline < now.isoformat() %}Overdue{% elif task.status=='claimed' and not task.started_at %}Newly allocated{% elif task.status=='claimed' %}In progress{% elif task.status=='submitted' %}Awaiting review{% elif task.status=='completed' %}Completed{% else %}{{ task.status|replace('_',' ')|title }}{% endif %}</span></div>
+ <h2>{{ task.title }}</h2><p>{{ task.description|truncate(180) }}</p>
+ <div class="assignment-meta"><span>Client: {{ task.client_name }}{% if task.client_public_id %} · {{ task.client_public_id }}{% endif %}</span><span>Deadline: {{ task.deadline or 'Not set' }}</span><span>{{ task.remaining_label }}</span></div>
+ <div class="assignment-price"><div><small>Your payable amount</small><strong>${{ '%.2f'|format(task.worker_price or 0) }}</strong></div><div><small>Task reference</small><b>ACX-{{ '%06d'|format(task.assignment_id) }}</b><small>Batch: {{ task.batch_ref or 'Legacy allocation' }}</small></div></div>
+ {% if task.status=='claimed' %}<a class="btn btn-primary full" href="{{ url_for('assignment_work',assignment_id=task.assignment_id) }}">Handle Task →</a>{% elif task.status=='submitted' %}<span class="notice">Submitted to client · Awaiting review</span>{% else %}<a class="btn btn-quiet full" href="{{ url_for('withdrawals') }}">View payment history</a>{% endif %}
+</article>{% endfor %}</div>
+{% else %}<div class="empty-state"><h3>No assigned tasks yet.</h3><p>We will notify you once clients send you their tasks. Please keep your profile updated and check back later.</p></div>{% endif %}
+</section>
+{% endblock %}

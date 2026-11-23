@@ -1,0 +1,22 @@
+﻿.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+uploads/
+backups/
+instance/
+
+*.sql
+
+
+venv/
+acadexa - Copy/
+test-results.txt
+app.py.before-branding-update
+backup_acadexa.py
+*.sql

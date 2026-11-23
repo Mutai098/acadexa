@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Contact Settings · Acadexa{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">System settings</span><h1>Contact Settings</h1><p>Manage the central Acadexa Help Desk contact used across worker instructions and notifications.</p></div>
+<section class="form-card"><form method="post" class="form-grid"><label class="full">Help Desk WhatsApp / contact number<input name="contact_number" value="{{ contact_number }}" required placeholder="07XXXXXXXX"></label><label class="full">YouTube “How to get started” video URL<input type="url" name="youtube_tutorial_url" value="{{ youtube_tutorial_url or '' }}" placeholder="https://www.youtube.com/watch?v=..."><small>Paste your Acadexa getting-started video link. The home page button will open this video in a new tab. You can leave it blank to hide the button.</small></label><div class="full"><button class="btn btn-primary">Save contact and tutorial settings</button></div></form></section>
+{% endblock %}

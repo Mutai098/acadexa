@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}My profile · Acadexa{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">Member settings</span><h1>My profile</h1><p>Keep your account information and payout contact details up to date.</p></div>
+<div class="profile-layout">
+ <aside class="panel profile-summary">
+  {% if user.profile_photo %}<img class="profile-avatar" src="{{ url_for('profile_photo_download',filename=user.profile_photo) }}" alt="Profile picture">{% else %}<div class="profile-avatar profile-avatar-placeholder">{{ user.full_name[:1]|upper }}</div>{% endif %}
+  <h2>{{ user.full_name }}</h2><p>@{{ user.username }}</p>{% if user.role == 'tutor' %}<p><strong>Worker ID:</strong> {{ user.worker_id }} <button type="button" class="btn btn-quiet btn-small" onclick="navigator.clipboard.writeText('{{ user.worker_id }}')">Copy</button></p><p>Premium Level {{ user.premium_level or 0 }} · {{ user.loyalty_points or 12 }} loyalty points</p><p style="color:#d69e00;letter-spacing:2px" aria-label="{{ user.star_rating or 3 }} out of 10 stars">{% for n in range(1,11) %}{{ '★' if n <= (user.star_rating or 3) else '☆' }}{% endfor %}</p>{% endif %}<span class="status {{ 'active' if user.whatsapp_verified else 'pending' }}">{{ 'Activated worker' if user.whatsapp_verified else 'Activation pending' }}</span>
+  <div class="profile-shortcuts"><a href="{{ url_for('tutor_dashboard') }}">Dashboard →</a><a href="{{ url_for('my_assignments') }}">My Tasks →</a><a href="{{ url_for('worker_upgrade') }}">Premium level upgrade →</a><a href="{{ url_for('earnings_page') }}">My earnings →</a><a href="{{ url_for('worker_notifications') }}">Notifications →</a></div>
+ </aside>
+ <section class="form-card profile-card">
+  <h2>Personal information</h2>
+  {% if user.role == 'tutor' and not selected_levels %}<div class="notice notice-wait">Your task activation is complete. Choose at least one education level below when you are ready. You can still use your dashboard, but Acadexa cannot allocate matching tasks until you save an education level.</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="form-grid">
+   <label class="full">Profile picture<input type="file" name="profile_photo" accept=".png,.jpg,.jpeg,.webp,.gif"><small>PNG, JPG, WEBP or GIF. Maximum upload size 20 MB.</small></label>
+   <label class="full">Full name<input name="full_name" value="{{ user.full_name }}" required maxlength="120"></label>
+   <label>Username<input value="{{ user.username }}" disabled><small>Username cannot be changed here.</small></label>
+   <label>Email address<input value="{{ user.email }}" disabled><small>Contact Acadexa Help Desk if this needs correction.</small></label>
+   <label>Contact / payout phone (optional)<input type="tel" name="phone" value="{{ user.phone or '' }}" placeholder="07XXXXXXXX or +2547XXXXXXXX"></label>
+   <label>Country<input value="{{ user.country or 'Kenya' }}" readonly></label>
+   {% if user.role == 'tutor' %}<input type="hidden" name="next" value="{{ next_page or 'my_assignments' }}"><fieldset class="full education-picker"><legend>Your education level(s) (optional for now)</legend><p>Select one or more of the three education levels that match the tasks you are qualified to handle. These are saved to your worker profile and used when Acadexa allocates tasks.</p><div class="education-options">{% for level in education_levels %}<label class="education-option"><input type="checkbox" name="education_levels" value="{{ level }}" {% if level in selected_levels %}checked{% endif %} onchange="if(document.querySelectorAll('input[name=education_levels]:checked').length>3){this.checked=false;alert('You can select a maximum of three education levels.');}"> {{ level }}</label>{% endfor %}</div><small>Choose at least one (maximum three) to become eligible for matching task allocations. You can update these later in your profile.</small></fieldset>{% endif %}
+   <label class="full">Short introduction<textarea name="bio" rows="4" maxlength="1000" placeholder="A short introduction about your skills and experience">{{ user.bio or '' }}</textarea></label>
+   <div class="full"><button class="btn btn-primary">Save profile changes →</button></div>
+  </form>
+ </section>
+</div>
+
+{% endblock %}

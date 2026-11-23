@@ -1,0 +1,108 @@
+{% extends "base.html" %}{% block title %}My Acadexa dashboard{% endblock %}{% block content %}
+<div class="dashboard-hero">
+ {% set greeting_name = (user.full_name or user.username or "there")|trim %}
+ <div><h1>Welcome back, {{ greeting_name.split()[0] if greeting_name.split() else "there" }} 👋</h1></div>
+ {% if new_task_count|default(0) > 0 %}
+ <a class="btn btn-primary" href="{{ url_for('my_assignments') }}">Open My Tasks →</a>
+ {% elif in_progress_task_count|default(0) > 0 %}
+ <a class="btn btn-quiet" style="opacity:.62" href="{{ url_for('my_assignments') }}">Finish up your tasks →</a>
+ {% endif %}
+</div>
+<section class="proxy-status-card" aria-label="Proxy status">
+ <span class="proxy-status-dot {{ 'proxy-on' if user.proxy_active else 'proxy-off' }}"></span>
+ {% if user.premium_level|int == 0 %}<div><strong>{{ 'Proxy Active' if user.proxy_active else 'Proxy Inactive' }}</strong>{% if user.proxy_active %}<small>You can reach many clients · Level 1</small>{% endif %}</div>{% endif %}
+</section>
+{% if paid_client_popup %}
+<div class="paid-task-backdrop" role="dialog" aria-modal="true" aria-labelledby="paid-task-heading">
+ <section class="paid-task-card">
+  <form method="post" action="{{ url_for('notification_mark_read',notification_id=paid_client_popup.id) }}"><input type="hidden" name="next" value="{{ url_for('tutor_dashboard') }}"><button class="paid-task-close" type="submit" aria-label="Dismiss paid-client notification">×</button></form>
+  <span class="paid-task-badge">★ PAID CLIENT</span>
+  <h2 id="paid-task-heading">{{ paid_client_popup.title }}</h2>
+  <p>{{ paid_client_popup.body }}</p>
+  <a class="btn btn-primary" href="{{ paid_client_popup.target_url or url_for('my_assignments') }}">Open My Tasks →</a>
+ </section>
+</div>
+{% endif %}
+<style>
+.paid-task-backdrop{position:fixed;inset:0;z-index:1100;background:rgba(10,24,20,.64);display:grid;place-items:center;padding:18px}.paid-task-card{position:relative;width:min(520px,100%);background:#fff;color:#172033;border-radius:18px;padding:30px;box-shadow:0 24px 80px #0005}.paid-task-card h2{font-size:1.4rem;margin:10px 0}.paid-task-card p{color:#64748b;line-height:1.55}.paid-task-close{position:absolute;right:12px;top:10px;border:0;background:transparent;font-size:28px;cursor:pointer;color:#64748b}.paid-task-badge{display:inline-block;padding:5px 9px;border-radius:999px;background:#fff1cf;color:#8a5200;font-size:11px;font-weight:800}
+.proxy-status-card{display:flex;align-items:center;gap:12px;margin:14px 0 20px;padding:14px 17px;border:1px solid var(--border,#e5e7eb);border-radius:14px;background:var(--surface,#fff);max-width:380px}.proxy-status-card strong{display:block;font-size:14px}.proxy-status-card small{display:block;color:var(--muted,#64748b);font-size:12px;margin-top:3px}.proxy-status-dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:0 0 auto}.proxy-off{background:#9ca3af}.proxy-on{background:#16a34a;animation:proxyBlink 1.1s ease-in-out infinite}@keyframes proxyBlink{0%,100%{opacity:1}50%{opacity:.22}}
+</style>
+{% if show_education_prompt %}
+<div class="education-modal-backdrop" id="education-after-activation" role="dialog" aria-modal="true" aria-labelledby="education-modal-title">
+ <section class="education-modal-card">
+  <button type="button" class="education-modal-close" aria-label="Close education selection" onclick="document.getElementById('education-after-activation').remove();history.replaceState({},'',location.pathname)">×</button>
+  <span class="eyebrow">One more profile step</span>
+  <h2 id="education-modal-title">Choose your education level</h2>
+  <p>Your activation code was accepted. Select at least one education level so Acadexa can match you with suitable tasks. You can also close this window and choose later from <a href="{{ url_for('profile') }}">My Profile</a>.</p>
+  <form method="post" action="{{ url_for('save_worker_education') }}" id="activation-education-form">
+   <div class="education-options">
+    {% for level in ['Secondary / High School','College / Diploma','Undergraduate'] %}<label class="education-option"><input type="checkbox" name="education_levels" value="{{ level }}"> {{ level }}</label>{% endfor %}
+   </div>
+   <p class="muted">Choose at least one and no more than three.</p>
+   <button class="btn btn-primary" type="submit">Save education levels</button>
+  </form>
+ </section>
+</div>
+<style>
+.education-modal-backdrop{position:fixed;inset:0;background:rgba(10,24,20,.62);z-index:1000;display:grid;place-items:center;padding:20px}
+.education-modal-card{position:relative;width:min(560px,100%);background:#fff;border-radius:18px;padding:32px;box-shadow:0 25px 80px #0004}
+.education-modal-card h2{font-size:1.7rem;margin-bottom:10px}.education-modal-card p{color:#64748b;font-size:13px}.education-modal-card p a{color:#16805d;font-weight:800}
+.education-modal-close{position:absolute;right:14px;top:10px;width:38px;height:38px;border:0;border-radius:50%;background:#eef4ef;color:#234b3a;font-size:27px;cursor:pointer}
+.education-modal-card .education-options{margin:18px 0}.education-modal-card .btn{width:100%}
+</style>
+<script>
+(()=>{const form=document.getElementById('activation-education-form');if(!form)return;form.addEventListener('submit',e=>{const boxes=[...form.querySelectorAll('input[name="education_levels"]:checked')];if(!boxes.length){e.preventDefault();alert('Please choose at least one education level.');return;}if(boxes.length>3){e.preventDefault();alert('Choose no more than three education levels.');}});})();
+</script>
+{% endif %}
+{% if not user.whatsapp_verified %}
+<div class="activation-banner"><div><b>Your account is ready</b></div><a class="btn btn-primary" href="{{ url_for('whatsapp_activation') }}">Complete activation →</a></div>
+{% endif %}
+{% if not worker_education_selected %}
+<div class="notice notice-wait" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap"><span><strong>Complete your education profile when ready.</strong> Choose at least one education level to become eligible for matching task allocations.</span><a class="btn btn-primary" href="{{ url_for('profile') }}">Choose education level →</a></div>
+{% endif %}
+<div class="dashboard-balance-row">
+ <article class="earning-card earning-available"><small>Total Balance</small>
+ <strong id="dashboard-total-balance" data-usd="{{ '%.2f'|format(total_balance) }}" data-kes="{{ '%.2f'|format(total_balance_kes) }}">${{ '%.2f'|format(total_balance) }}</strong>
+ 
+ <button type="button" class="btn btn-quiet" id="balance-currency-toggle" style="margin-top:10px">Show in KSh</button>
+ <small style="display:block;margin-top:8px">Available to withdraw: ${{ '%.2f'|format(assignment_available) }} USD · Pending: ${{ '%.2f'|format(assignment_pending) }} USD</small></article>
+ <a class="btn btn-primary withdraw-quick-action" href="{{ url_for('withdrawals') }}">Withdraw →</a>
+</div>
+
+<section class="dashboard-link-grid dashboard-assignment-actions">
+ <a class="dashboard-link-card" href="{{ url_for('my_assignments') }}"><span class="dashboard-link-icon">▤</span><b>My Tasks</b><small>View tasks allocated to you by Acadexa</small></a>
+ {% if unfinished_claims %}<a class="dashboard-link-card" href="{{ url_for('my_assignments') }}#undone"><span class="dashboard-link-icon">↻</span><b>Undone Tasks</b><small>Resume your {{ unfinished_claims|length }} unfinished task(s)</small></a>{% endif %}
+ <a class="dashboard-link-card" href="{{ url_for('profile') }}"><span class="dashboard-link-icon">◎</span><b>My Profile</b><small>Update your contact details and education levels</small></a>
+ <a class="dashboard-link-card" href="{{ url_for('worker_notifications') }}"><span class="dashboard-link-icon">♧</span><b>Notifications</b><small>Task and withdrawal updates</small></a>
+</section>
+
+<script>(()=>{const balance=document.getElementById('dashboard-total-balance');const toggle=document.getElementById('balance-currency-toggle');if(balance&&toggle){let kes=false;toggle.addEventListener('click',()=>{kes=!kes;balance.textContent=kes?'KSh '+Number(balance.dataset.kes).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}):'$'+Number(balance.dataset.usd).toFixed(2);toggle.textContent=kes?'Show in USD':'Show in KSh';});}})();</script>
+<script>
+(()=> {
+ const seen = new Set([{% if paid_client_popup %}{{ paid_client_popup.id }}{% endif %}]);
+ async function checkPaidClientNotifications(){
+  try{
+   const response=await fetch("{{ url_for('notification_feed') }}",{headers:{"Accept":"application/json"}});
+   if(!response.ok)return;
+   const items=await response.json();
+   const item=items.find(n=>n.notification_type==="paid_client"&&!n.is_read&&!seen.has(Number(n.id)));
+   if(!item)return;
+   seen.add(Number(item.id));
+   const backdrop=document.createElement("div");backdrop.className="paid-task-backdrop";backdrop.setAttribute("role","dialog");backdrop.setAttribute("aria-modal","true");
+   const card=document.createElement("section");card.className="paid-task-card";
+   const form=document.createElement("form");form.method="post";form.action="/notifications/"+encodeURIComponent(item.id)+"/read";
+   const next=document.createElement("input");next.type="hidden";next.name="next";next.value="{{ url_for('tutor_dashboard') }}";
+   const close=document.createElement("button");close.type="submit";close.className="paid-task-close";close.setAttribute("aria-label","Dismiss paid-client notification");close.textContent="×";
+   form.append(next,close);
+   const badge=document.createElement("span");badge.className="paid-task-badge";badge.textContent="★ PAID CLIENT";
+   const heading=document.createElement("h2");heading.textContent=item.title||"A paying client has sent you a task";
+   const body=document.createElement("p");body.textContent=item.body||"A paying client has sent you a task.";
+   const link=document.createElement("a");link.className="btn btn-primary";link.href=item.target_url||"{{ url_for('my_assignments') }}";link.textContent="Open My Tasks →";
+   card.append(form,badge,heading,body,link);backdrop.append(card);document.body.append(backdrop);
+  }catch(error){/* Keep the dashboard usable if notification polling is temporarily unavailable. */}
+ }
+ checkPaidClientNotifications();setInterval(checkPaidClientNotifications,20000);
+})();
+</script>
+<script>(()=>{const el=document.getElementById('dashboard-countdown');if(!el)return;let s=Number(el.dataset.seconds||0),reloadScheduled=false;function tick(){if(s<=0){el.textContent='Available now — refreshing…';if(!reloadScheduled){reloadScheduled=true;setTimeout(()=>window.location.reload(),1200);}return;}const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;el.textContent=`${h}h ${m}m ${x}s`;s--;}tick();setInterval(tick,1000);})();</script>
+{% endblock %}

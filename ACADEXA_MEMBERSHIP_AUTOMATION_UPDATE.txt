@@ -1,0 +1,38 @@
+ACADEXA — TELEGRAM MEMBERSHIP AUTOMATION & ADMIN-ONLY TASK CODE
+Date: 2026-11-21
+
+WHAT CHANGED
+1. Removed the separate six-digit email verification code from the worker activation flow. No code is sent to check Telegram membership.
+2. When a signed-in worker opens the activation page, the account email is marked as verified for the activation workflow. The Telegram bot is the authority for channel membership.
+3. The bot links the worker's Telegram ID and confirms membership. It does not generate, send or unlock with an activation code.
+4. Only an administrator can set and email the final task-unlocking code. The admin Worker ID page now has an explicit "Issue & email task activation code" action. The action is available only when the bot has confirmed channel membership.
+5. The final code is emailed to the worker's registered Acadexa email address and expires 24 hours after successful delivery. The worker enters it to unlock My Tasks.
+6. When Telegram reports that a linked worker has left the official channel, Acadexa immediately sets membership to unconfirmed, clears task activation, invalidates the prior activation code and sends an in-app notification. Existing account and work history are preserved.
+7. When the worker rejoins, Telegram membership is confirmed automatically. Task access remains locked until an administrator issues and emails a fresh task activation code.
+8. The activation page polls status every 4 seconds and automatically changes to the confirmed-membership view. It hides the join/connect instructions while membership is confirmed and displays the task-code entry area.
+9. The confirmed-membership view includes a green WhatsApp Help Desk button with a WhatsApp icon. The phone number is not printed on the button.
+10. Worker notification badges refresh every 5 seconds; the notification list refreshes every 5 seconds. Admin activation queues refresh in place every 8 seconds, and the Worker ID activation detail page refreshes in place every 5 seconds.
+11. On other worker pages, membership status is checked every 5 seconds. If a linked worker leaves the channel, the browser automatically redirects to the activation/lock page.
+
+INSTALLATION
+1. Back up the current project folder, database and uploads first.
+2. Stop the Flask server.
+3. Extract the patch ZIP into the existing project folder, e.g. C:\project\acadexa, and allow files to be overwritten.
+4. Do NOT delete or replace .env, .venv, the database, uploads or backups.
+5. Activate the existing virtual environment and run:
+   python -m py_compile app.py
+   python -m unittest discover -s tests -v
+6. Restart Acadexa. No database reset or Telegram webhook re-registration is required. Keep the bot as an administrator of @AcadexaKe and keep webhook allowed_updates set to message and chat_member.
+
+ADMIN CODE ISSUANCE
+1. Open Admin > Telegram membership & personal activation codes.
+2. Select Review status for the worker, or search their Worker ID in Activation Code Management.
+3. Wait until Telegram account and channel membership both show as bot-verified.
+4. Enter a unique 6–12 character code and click "Issue & email task activation code".
+5. The code is emailed only after the membership check passes. If email delivery fails, the saved code remains available for retry.
+
+VALIDATION
+- app.py Python compilation passed.
+- All Jinja templates parsed successfully.
+- SQLite membership leave/rejoin transition checks passed: leaving clears whatsapp_membership_confirmed and whatsapp_verified and resets the prior code; rejoining restores membership only, not task activation.
+- A full Flask test run could not be executed in the build container because Flask and the project's runtime dependencies are not installed and network access to install them is unavailable. Run the included test suite in the existing Windows .venv.

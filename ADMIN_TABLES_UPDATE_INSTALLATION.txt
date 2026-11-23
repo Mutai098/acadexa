@@ -1,0 +1,33 @@
+ACADEXA ADMIN TABLES UPDATE
+
+What this patch adds (admin accounts only):
+- A down-arrow control beside the heading of each admin table section.
+- Click the arrow to collapse/expand the table without navigating away.
+- Table actions do not toggle or collapse the table.
+- A small red number beside a table heading when new rows are detected.
+- New rows are inserted at the top of the open table and highlighted in green.
+- New-row checks run automatically every 15 seconds on the current admin page.
+- Admin navigation/shortcut links are checked in the background; links with newly detected table rows receive a green dot.
+- Visiting a navigation link clears its green dot. Collapsing a table clears that table's unread number/highlight.
+- Uses the browser's local storage only for seen-row snapshots; no database schema or existing records are changed.
+
+INSTALL:
+1. Stop the Acadexa Flask server.
+2. Extract this ZIP into your existing project folder, e.g. C:\project\acadexa.
+3. Allow these files to replace the existing matching files:
+   - templates\base.html
+   - static\admin-table-controls.js (new file)
+   - static\admin-table-controls.css (new file)
+4. Restart the app:
+   python app.py
+5. Open the admin dashboard and refresh once (Ctrl+F5 if the browser has cached old files).
+
+SAFETY:
+- This is an incremental patch for the current Acadexa project.
+- It does not replace app.py, requirements, .env, database files, uploads, or user records.
+- The controls are loaded only when the logged-in account has the admin role.
+
+NOTES:
+- New-record tracking compares stable row text/action identifiers against the last observed snapshot for each admin page.
+- The first time a browser sees a particular admin table page, its existing rows establish the baseline; later arrivals are counted.
+- Background checks require the admin session to remain authenticated and the relevant page to be reachable.

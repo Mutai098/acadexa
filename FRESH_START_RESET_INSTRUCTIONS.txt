@@ -1,0 +1,19 @@
+ACADEXA FRESH START – WORK HISTORY AND PAYMENT RESET
+
+IMPORTANT: This reset clears work/submission/billing/worker earnings/withdrawal history. It preserves accounts and account verification/activation status.
+
+1. Stop Acadexa and notification_worker.py.
+2. Make sure .env points to the database you intend to reset.
+3. Run:
+      python backup_acadexa.py
+4. Verify both the database backup and uploads backup were created under backups/.
+5. Run:
+      python reset_work_history.py --backup-confirmed --confirm RESET-ACADEXA-WORK-HISTORY
+6. Start Acadexa:
+      python app.py
+
+Cleared: assignments and claims, submissions and versions, completed archives, assignment earnings/billing, worker withdrawals and withdrawal allocations, balance adjustments/lesson earning records, allocation/preparation batches, assignment email events, task notifications and work-related audit history.
+
+Preserved: users, clients, passwords, email verification, activation codes and used status, account active/task-access status, worker/client IDs, education, premium levels, loyalty points, stars, account/activation payments, settings and task_repository (ready-made assignments).
+
+The reset utility does not run automatically when Acadexa starts. It requires the explicit confirmation string above and a separate backup confirmation flag.

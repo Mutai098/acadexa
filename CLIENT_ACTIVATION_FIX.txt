@@ -1,0 +1,3 @@
+Acadexa legacy client activation note
+
+Public registration now creates worker accounts for the assignment marketplace. The former client portal and client activation workflow are retired from public navigation; client identity and billing contact details are recorded on each assignment by the administrator. Legacy client tables remain in the database for compatibility with existing data.

@@ -1,0 +1,41 @@
+ACADEXA CLIENT EDUCATION + SUBJECT FILTERING UPDATE
+
+BASE
+- Built against the uploaded acadexa.zip source.
+- Does not include or replace .env or .venv.
+- Does not reset the MySQL database.
+
+CHANGES
+1. Exact client education levels:
+   - Secondary / High School
+   - College / Diploma
+   - Undergraduate
+2. Client profile now stores education_level. Admin client create/edit forms require one of the three levels and restrict country to United States, Canada, or United Kingdom.
+3. On the first startup after this update, the new directory seed archives prior active client profiles (preserving their IDs and historical links) and creates 200 new active client profiles: 80 United States, 60 Canada, 60 United Kingdom. Profiles use region-matched references, institutions and mixed education levels. Internal client email values use .invalid addresses; no client emails are sent.
+4. Prepare Assignments shows the selected client's profile and automatically loads the education level.
+5. Subject suggestions depend on the selected education level. Repository title options and questions are filtered by country, education level, subject and title. The server revalidates these fields on submission.
+6. Task source is selected after subject/title. File upload inherits the client's education level; it cannot override it.
+7. Saving creates a prepared batch only and returns to the preparation page. Worker allocation is a separate action from Saved assignments awaiting allocation.
+8. Worker education matching maps legacy worker labels (e.g. High School, College) to the new client education categories for allocation eligibility.
+
+INSTALLATION
+1. Back up the MySQL database and uploads folder.
+2. Stop the Flask server.
+3. Extract this patch into C:\project\acadexa and allow overwrite.
+4. Keep your existing .env, .venv, database and uploads.
+5. Open PowerShell in C:\project\acadexa and run:
+
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+   .\.venv\Scripts\Activate.ps1
+   python -m py_compile app.py
+   python -m unittest discover -s tests -v
+   python app.py
+
+6. Open Admin > Client Database and confirm the active directory contains 200 clients across the three supported countries and the three education levels.
+7. Open Prepare Assignments. Select a client and confirm that country, state/province/region, institution and education level appear. Choose a subject, subject title, source and questions. Save. Confirm the saved batch appears under Saved assignments awaiting allocation.
+8. Select Allocate worker only when ready to assign the saved batch.
+
+IMPORTANT
+- Do not run reset_acadexa.py or reset_work_history.py.
+- First startup applies the additive education_level column migration and the versioned client-directory seed. Existing client rows are archived rather than deleted so assignment, submission and billing history remains linked.
+- Python compilation and template parsing were checked in the build environment. Full Flask/MySQL runtime tests must be run in the user's existing Windows virtual environment.

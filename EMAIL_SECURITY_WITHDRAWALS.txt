@@ -1,0 +1,9 @@
+Acadexa email and withdrawal security notes
+
+- Registration sends a welcome email when Brevo is configured.
+- A new browser/network fingerprint can trigger a security alert with a one-hour password-reset link. This is a heuristic; VPN or mobile-network changes can trigger alerts.
+- Forgot-password links are one-use and expire after one hour. Only token hashes are stored.
+- Withdrawal requests use the phone number saved on the worker profile and require a one-time email code before they enter the administrator's pending queue.
+- The administrator records manual payouts and marks requests paid only after sending the payout.
+
+Configure BREVO_API_KEY, BREVO_SENDER_EMAIL and optional sender/reply-to settings in the local .env or live hosting environment. Never put real secrets in source code or share a completed .env file.

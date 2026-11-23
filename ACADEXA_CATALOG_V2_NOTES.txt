@@ -1,0 +1,12 @@
+ACADEXA LEGACY CATALOGUE GENERATOR — DEPRECATED USER WORKFLOW
+
+The V2 generator implementation is retained internally for compatibility/testing, but its public worker-facing catalogue workflow is disabled.
+
+Current workflow:
+1. Admin opens Client–Worker Actions.
+2. Admin selects a real client and a worker.
+3. Admin prepares task details, education level, premium level, client price, worker payable amount and deadline.
+4. Admin allocates the task to that worker.
+5. The worker receives an in-app notification and Acadexa email and sees the task in My Tasks.
+
+Generated sample rows already in the database are preserved. They appear as unallocated tasks and may be assigned by an administrator. Do not run the old instruction to generate 1,000 assignments as part of the current workflow.

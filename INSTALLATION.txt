@@ -1,0 +1,16 @@
+Acadexa dashboard greeting patch
+
+This patch changes the worker/user dashboard greeting to:
+  Welcome back, FirstName 👋
+
+It reads the first word of the logged-in user's full_name. If full_name is blank,
+it falls back to the account username; if both are blank, it uses "there".
+
+Install:
+1. Stop the Acadexa Flask server.
+2. Extract this ZIP into your project folder (for example C:\\project\\acadexa).
+3. Allow it to overwrite: templates/tutor_dashboard.html
+4. Start the server again: python app.py
+
+Only this template is changed. Do not replace your .env, database, uploads,
+virtual environment, or other project files.

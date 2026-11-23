@@ -1,0 +1,99 @@
+ACADEXA — CLIENT-FIRST ASSIGNMENT WORKFLOW UPDATE
+=================================================
+
+WHAT CHANGED
+------------
+1. The allocation process now starts by selecting a client from Client Database.
+   Client reference, name, country, state/region, institution, email, phone and
+   saved billing arrangement are filled from that client record automatically.
+
+2. The one-time client directory migration creates 200 coded DEMO client records.
+   References are DEMO-CL-0001 through DEMO-CL-0200. Clients are created in groups of four for each school/institution and
+   country/region combination. Where possible, these groups are taken from the
+   existing assignment database so the clients match existing assignment subjects
+   and questions; if fewer than 50 groups exist, the available school groups are
+   reused to complete the 200 profiles.
+
+3. Existing client records are archived by setting is_active=0, rather than
+   physically deleting them. This removes them from the operational Client
+   Database, search, exports and new-allocation choices while preserving their
+   original IDs and links to old assignments, submissions, audit records and
+   billing history. The migration runs once using client_directory_seed.
+
+4. Client profiles are demonstration data, not real client accounts:
+   - Demo names: Demo Client 001 ... Demo Client 200
+   - Emails use the reserved .invalid domain and cannot receive email.
+   - Phone numbers are placeholders.
+   - Saved arrangement amount defaults to USD 100.00 as a test billing cap.
+   Replace contact information and confirm the real arrangement amount before
+   using a profile for real client communication or paid work.
+
+5. Stage A has three task sources:
+   - Central question repository: tasks created in Task Repository.
+   - Existing assignment database: legacy assignment records mirrored into the
+     repository so they can be reused without deleting the original records.
+   - Upload a question file: select a local PDF, Word, PowerPoint, Excel, text,
+     ZIP or image file. The uploaded file is saved with the prepared task.
+
+6. For repository and assignment-database sources, the subject dropdown is
+   populated after selecting the client. Questions are filtered by country,
+   institution, state/region and subject. Select one or more questions. Selected
+   questions from the same source task are grouped into one worker task.
+
+7. Task Repository now has a structured question builder. Add each question as
+   its own entry and choose written, short-answer or multiple-choice response.
+   Multiple-choice questions require at least two options.
+
+8. Stage B retains worker eligibility checks, saved education levels, premium
+   level requirements, worker price, client price ceiling and deadlines. The
+   selected questions are stored with the preparation item before allocation.
+
+9. On allocation, Acadexa creates a numbered DOCX question sheet for every
+   worker task. Original repository/upload files are retained as separate task
+   attachments. The worker sees the numbered questions in My Tasks, can download
+   the question sheet, enter answers in the browser, attach an answer document,
+   save progress and submit.
+
+10. Submission documents now include the actual question prompts alongside the
+    worker's answers. Existing submission versioning, admin review, allocation
+    audit trail, billing, worker earnings and payment records remain in place.
+    Admin assignment history includes the question sheet and question list.
+
+11. The previous Telegram activation behavior is preserved: channel membership
+    is verified by the bot, leaving the channel locks task access, and only an
+    administrator issues the final task-unlocking code. The webhook setup script
+    requests both message and chat_member updates.
+
+INSTALLATION — PATCH ZIP
+------------------------
+1. Stop the Acadexa Flask server.
+2. Back up the MySQL database and the uploads folder.
+3. Extract this patch ZIP directly into C:\project\acadexa and allow the
+   included files to overwrite the existing versions.
+4. Do not replace your .env, .venv, MySQL database or uploads folder.
+5. Activate your existing virtual environment and run:
+
+   python -m py_compile app.py
+   python -m unittest discover -s tests -v
+
+6. Start Acadexa normally. The additive database migration runs during app
+   startup. It creates the new columns, archives old client profiles and seeds
+   the 200 demo clients once. Do not run a reset script or delete the database.
+
+COMPLETE ZIP
+------------
+The complete ZIP contains the project source, templates, tests, uploads and
+existing backup files. It intentionally excludes .env and virtual environments.
+Extract it to C:\project only if you want to replace the whole project folder;
+keep your existing .env and .venv separately.
+
+TESTING
+-------
+Python compilation passed. All 47 automated Acadexa tests passed, including
+client-first preparation, uploaded question files, question-sheet generation,
+prepared multi-task allocation, additional task allocation, archived-client
+visibility, submission documents and existing billing/payment tests.
+
+The test suite uses a test database. It does not send live worker emails, contact
+Telegram, or run a migration against your production MySQL database. Back up the
+production database before the first startup with this update.

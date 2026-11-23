@@ -1,0 +1,39 @@
+ACADEXA INCREMENTAL PATCH — LOCAL INSTALLATION
+
+This patch contains only the modified application files. It does not include .env, uploads, database files, backups, or the virtual environment.
+
+Before installing
+1. Stop the Flask server with Ctrl+C.
+2. Back up your current project folder and database. Do not overwrite or delete your existing database.
+3. Extract this ZIP into your project root (the folder containing app.py), preserving the static/ and templates/ folders. Allow Windows to replace the listed files.
+
+PowerShell example (adjust paths if your project is elsewhere):
+
+    cd C:\project\acadexa
+    Copy-Item .\app.py .\app.py.before-patch.bak
+    Copy-Item .\static\admin-table-controls.js .\static\admin-table-controls.js.before-patch.bak
+    Copy-Item .\templates\admin_dashboard.html .\templates\admin_dashboard.html.before-patch.bak
+    Copy-Item .\templates\tutor_dashboard.html .\templates\tutor_dashboard.html.before-patch.bak
+    Copy-Item .\templates\withdrawals.html .\templates\withdrawals.html.before-patch.bak
+
+Then extract the patch ZIP to C:\project\acadexa and choose Replace files in destination.
+
+Start locally:
+
+    .venv\Scripts\activate
+    python -m py_compile app.py
+    python app.py
+
+The app's existing additive database initialization adds a request_reference field, backfills older withdrawal rows with unique 7-character references, and creates a unique index. Back up the database before the first start. Keep .env private and do not add it to Git.
+
+Changes in this patch
+- Prevents admin table polling from repeatedly inserting the same actionable row; newly detected rows are inserted once and counted as new.
+- Admin tables start collapsed. Their new-record counts are not cleared merely by collapsing the table.
+- Adds a submit-in-flight guard for admin POST forms to reduce accidental double submissions.
+- Adds unique 7-character withdrawal request references, shows them in admin and worker withdrawal history, and keeps the actual transfer receipt reference separate.
+- Removes the Admin note input from the withdrawal action form.
+- Updates the verification prompt to the exact “We sent a 4 digit code” wording, rounds the code input, auto-submits after the fourth digit, and shows “Verifying…” while the request is sent.
+- Changes the verification actions to “Resend code” and “Cancel”.
+- Keeps the dashboard task links conditional on new/in-progress work and shows upgraded workers only the proxy status dot.
+
+Validation performed on this patch: Python syntax compilation and Jinja template parsing passed. Full database-backed workflow tests and live email/payment checks have not been run in this environment. Do not deploy until those are completed.

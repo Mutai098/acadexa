@@ -1,0 +1,11 @@
+LEGACY ASSIGNMENT CATALOGUE — INTERNAL COMPATIBILITY NOTE
+
+The catalogue generator and its historical sample records remain in the source tree for compatibility and testing only.
+
+CURRENT PRODUCT BEHAVIOUR:
+- Workers do not browse a public Available Tasks catalogue.
+- Workers cannot self-claim generated or manually prepared tasks.
+- Administrators create/select client work and allocate each task to a specific worker through Client–Worker Actions.
+- Existing sample/catalogue rows are retained as ordinary unallocated task records and can be allocated individually if appropriate.
+- Do not run the old catalogue-generation instructions in this file as part of normal operations.
+- Existing task, client, worker, submission, billing and payment records must not be deleted or reset.

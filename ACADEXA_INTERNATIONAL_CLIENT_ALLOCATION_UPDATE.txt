@@ -1,0 +1,44 @@
+ACADEXA INTERNATIONAL CLIENT DIRECTORY & ALLOCATION FORM UPDATE
+
+Base: uploaded acadexa.zip
+
+CHANGES
+1. The active client directory is reseeded once with 200 client profiles across only:
+   - United States: 80 profiles
+   - Canada: 60 profiles
+   - United Kingdom: 60 profiles
+2. Each profile has a unique country/location reference:
+   - US-<STATE>-####
+   - CA-<PROVINCE>-####
+   - UK-<REGION>-####
+3. Client names are realistic sample identities and are not assertions that these people are verified customers. Institutions are matched to their listed state, province or UK region. Multiple clients can share an institution and location.
+4. Previously active client records are archived (is_active=0), not physically deleted, preserving assignment, submission and billing history.
+5. Client email and phone are removed from the Prepare Assignments form. The form shows only reference, name, country, state/province/region, institution and billing arrangement. Region label changes based on country.
+6. The client details panel explicitly shows when no client is selected and when a client record has loaded. Values are high-contrast and visible. Changing the client resets subject/question selections.
+7. The allocation form is procedural. The separate instructional heading "Step 2 · Choose where the task comes from" and explanatory guide paragraphs have been removed; task source is a normal form field.
+8. Subject and questions are filtered by exact country, institution, region and subject. Uploading a file still binds the task to the selected client's country, institution and region.
+9. Assignment lifecycle client notifications are disabled. Allocation, additional-task and tuition-session email delivery is worker/tutor-only; client email delivery is not required. Worker task email notifications remain enabled.
+10. Existing repository tasks, worker accounts, activation data, assignments, claims, submissions, billing records, settings, uploads and backups are retained.
+
+DATABASE BEHAVIOUR
+On the first startup after installing this update, init_db() runs the additive directory seed keyed by "international-client-directory-v2". It archives currently active client directory rows and inserts the 200 new profiles. The operation does not reset the database. Do not run reset_acadexa.py or any work-history reset utility.
+
+INTERNAL COMPATIBILITY
+The legacy clients.email column is NOT NULL and is used by older assignment foreign-reference queries. The new client directory rows therefore receive unique, non-deliverable .invalid placeholder addresses. These are not displayed in the allocation form and are never used as assignment email recipients.
+
+INSTALLATION
+1. Back up MySQL and uploads.
+2. Stop Flask.
+3. Extract the patch ZIP into C:\project\acadexa and overwrite the included files.
+4. Keep the existing .env, .venv, database and uploads.
+5. Activate the existing venv and run:
+     python -m py_compile app.py
+     python -m unittest discover -s tests -v
+6. Restart Acadexa. The new client directory seeds automatically once.
+
+QA PERFORMED IN BUILD ENVIRONMENT
+- app.py Python syntax compilation: passed.
+- admin_prepare_assignments.html Jinja parse: passed.
+- Directory design check: exactly 200 unique references (80 US, 60 Canada, 60 UK).
+- ZIP integrity check: performed on generated artifacts.
+- Full Flask/MySQL integration suite was not run in the build environment because Flask is not installed there. Run the test command above in the project's existing Windows virtual environment.

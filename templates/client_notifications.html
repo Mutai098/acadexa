@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Client Notifications · Acadexa{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">Client workspace</span><h1>Notifications</h1><p>Updates about your tasks and review progress.</p></div>
+<section class="panel"><div class="notification-list">
+{% for n in notifications %}<article class="notification-item"><div><h3>{{ n.title }}</h3><p>{{ n.body }}</p><small>{{ n.created_at }}</small></div>{% if n.target_url %}<a class="btn btn-quiet btn-small" href="{{ n.target_url }}">Open</a>{% endif %}</article>{% else %}<p>No notifications yet.</p>{% endfor %}
+</div></section>
+{% endblock %}

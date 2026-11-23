@@ -1,0 +1,12 @@
+Acadexa activation workflow note
+
+The older M-Pesa activation-payment endpoints and receipt templates remain in the source for compatibility with earlier releases, but they are not the active worker activation path in this assignment-platform release.
+
+Current worker activation is based on:
+1. Saving a WhatsApp phone number.
+2. Verifying the registered email using a one-time code.
+3. Administrator confirmation of actual WhatsApp group membership.
+4. Administrator issuance of a unique, expiring personal activation code.
+5. Worker entry of that code to unlock assignment handling.
+
+Do not treat a WhatsApp invitation click, phone number, email verification or a pasted payment SMS as proof of group membership. The administrator must manually check group membership before issuing the personal activation code.

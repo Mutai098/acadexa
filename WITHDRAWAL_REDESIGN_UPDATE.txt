@@ -1,0 +1,21 @@
+ACADEXA – WITHDRAWAL REQUEST REDESIGN
+
+Worker-facing request experience
+- A Withdraw button opens a responsive modal with a top-right X close control.
+- Payment method choices: Safaricom M-Pesa, Airtel Money, and Bank transfer.
+- Safaricom and Airtel mobile money numbers must contain exactly 10 digits.
+- A Save control sits beside the mobile number field. Bank payout details (bank, account holder and account number) can also be saved.
+- The amount remains denominated in USD to match existing Acadexa earnings and withdrawal accounting. A live KES estimate is shown directly below the amount field using the configured USD_KES_RATE.
+- The existing minimum withdrawal amount, available balance calculation, first-withdrawal eligibility, withdrawal window, administrator review and paid-withdrawal allocation remain in place.
+
+Verification code throttling
+- Initial code expires after 15 minutes.
+- The resend control is unavailable for the first 15 seconds after a code is sent.
+- One resend is permitted after the initial code (two code sends total).
+- A third send attempt invalidates the current code and starts a 10-minute lockout, shown as a countdown below the verification input.
+- After the 10-minute lockout expires, a new code may be requested. A successfully delivered replacement code invalidates the previous code.
+- Existing incorrect-code attempt limits remain unchanged.
+
+Database compatibility
+- Added payout method/details columns to users and payment method/resend throttling columns to withdrawals using additive cross-backend migrations.
+- Existing account records, withdrawal records, balances, payout references and admin approval workflow are preserved.

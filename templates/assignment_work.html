@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}Task Work · Acadexa{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">Task Work</span><h1>{{ claim.title }}</h1><p>{{ claim.country }}{% if claim.region %} · {{ claim.region }}{% endif %} · {{ claim.education_level }} · {{ claim.subject }}</p></div>
+<div class="assignment-work-layout">
+ <section class="panel assignment-work-main">
+  <div class="assignment-work-toolbar"><span class="status active">In progress · Level {{ claim.assigned_level or 0 }}</span><span class="work-timer" id="work-timer" data-elapsed="{{ elapsed_seconds }}">00:00:00</span><span id="deadline-countdown" data-remaining="{{ deadline_remaining_seconds if deadline_remaining_seconds is not none else '' }}">Deadline: {{ claim.deadline or 'Not set' }}</span></div>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('assignment_save_progress',assignment_id=claim.assignment_id) }}" class="stack-form">
+  <h2>Original task instructions</h2>
+  <div class="assignment-questions">{{ claim.description or 'Review the questions below and provide your responses.' }}</div>
+  {% if claim.question_file_path %}<div class="notice"><strong>Your numbered question sheet is ready.</strong><p>Download or open the DOCX question file for the complete task copy. You can also answer each question directly below.</p><a class="btn btn-primary" href="{{ url_for('assignment_question_file_download',assignment_id=claim.assignment_id) }}">Download numbered question sheet ↓</a></div>{% endif %}
+    {% if claim.questions_json %}<div class="structured-questions"><h3>Questions and responses</h3>
+    {% for q in claim.questions %}<label class="structured-question"><span><b>{{ loop.index }}.</b> {{ q.prompt }}</span>
+      {% if q.type == 'multiple_choice' %}<select name="answer_{{ loop.index0 }}"><option value="">Choose an answer</option>{% for option in q.options %}<option value="{{ option }}" {% if claim.answers.get(loop.index0|string) == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+      {% elif q.type == 'fill' %}<input name="answer_{{ loop.index0 }}" type="text" value="{{ claim.answers.get(loop.index0|string, '') }}" placeholder="Type your response">
+      {% else %}<textarea name="answer_{{ loop.index0 }}" rows="3" placeholder="Write your answer">{{ claim.answers.get(loop.index0|string, '') }}</textarea>{% endif %}
+    </label>{% endfor %}</div>{% endif %}
+  {% if claim.attachment_path %}<a class="btn btn-quiet" href="{{ url_for('assignment_file_download',assignment_id=claim.assignment_id) }}" target="_blank" rel="noopener">Open original question file ↗</a>{% endif %}
+  <div class="work-file-review"><h2>Your answer file</h2>{% if claim.submission_path %}<p>Saved file: <a href="{{ url_for('submission_file_download',claim_id=claim.id) }}" target="_blank">Review saved answer ↗</a></p>{% else %}<p>No answer file saved yet.</p>{% endif %}</div>
+
+   <label>Upload or replace your answer file<input type="file" name="submission" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp"></label>
+   <label>Notes<textarea name="submission_note" rows="4" placeholder="Optional notes about your work"></textarea></label>
+   <button class="btn btn-quiet">Save progress</button>
+  </form>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('assignment_submit',assignment_id=claim.assignment_id) }}" class="stack-form submit-final-form">
+   <label>Replace answer file before final submission (optional)<input type="file" name="submission" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip,.jpg,.jpeg,.png,.webp"></label>
+   <label>Final note<textarea name="submission_note" rows="2" placeholder="Optional note for the client"></textarea></label>
+   <button class="btn btn-primary full">Submit to Client</button>
+  </form>
+  <form method="post" action="{{ url_for('assignment_discard',assignment_id=claim.assignment_id) }}" onsubmit="return confirm('Discard this unfinished task and release it to another worker?');"><button class="btn btn-danger">Discard task</button></form>
+ </section>
+ <aside class="panel assignment-work-aside"><h2>Task details</h2><p><b>Client:</b> {{ claim.client_name }}{% if claim.client_public_id %} · {{ claim.client_public_id }}{% elif claim.client_reference %} · {{ claim.client_reference }}{% endif %}</p><p><b>School:</b> {{ claim.institution or '—' }}</p><p><b>State / region:</b> {{ claim.region or '—' }}</p><p><b>Assigned premium level:</b> {{ claim.assigned_level or 0 }}</p><p><b>Deadline:</b> {{ claim.deadline or 'Not specified' }}</p><p><b>Your payment:</b> ${{ '%.2f'|format(claim.worker_price) }}</p><p><b>Started:</b> {{ claim.claimed_at }}</p><p class="notice">Your work timer is based on the server-side allocation time and continues after refresh or when you sign in on another device.</p></aside>
+</div>
+<script>(()=>{const saveForm=document.querySelector('form[action*="/save"]');const submitForm=document.querySelector('.submit-final-form');if(saveForm&&submitForm){submitForm.addEventListener('submit',()=>{submitForm.querySelectorAll('[data-mirrored-answer]').forEach(x=>x.remove());saveForm.querySelectorAll('[name^="answer_"]').forEach(source=>{const hidden=document.createElement('input');hidden.type='hidden';hidden.name=source.name;hidden.value=source.value;hidden.dataset.mirroredAnswer='1';submitForm.appendChild(hidden);});});}})();</script>
+<script>(()=>{const el=document.getElementById('work-timer');if(el){let s=Number(el.dataset.elapsed||0);function tick(){const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;el.textContent=[h,m,x].map(v=>String(v).padStart(2,'0')).join(':');s++;}tick();setInterval(tick,1000);}const d=document.getElementById('deadline-countdown');if(d&&d.dataset.remaining!==''){let seconds=Number(d.dataset.remaining);function countdown(){if(seconds<=0){d.textContent='Deadline passed — task is overdue';d.classList.add('overdue');return;}const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60),s=seconds%60;d.textContent=`Time remaining: ${h}h ${m}m ${s}s`;seconds--;}countdown();setInterval(countdown,1000);}})();</script>
+{% endblock %}

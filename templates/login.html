@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Log in | Acadexa{% endblock %}
+{% block content %}
+<section class="auth-shell login-shell">
+  <aside class="auth-showcase login-showcase">
+    <a class="auth-brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='acadexa-icon-192.png') }}" alt=""><span>Acadexa<small>TASKS · OPPORTUNITIES · EARNINGS</small></span></a>
+    <span class="eyebrow">Karibu tena · Welcome back</span>
+    <h1>Your next opportunity is waiting.</h1>
+    <p>Sign in to view tasks allocated to you, manage your work and keep track of your earnings.</p>
+    <div class="showcase-points"><span>✓ Your allocated tasks in one place</span><span>✓ Progress and earnings at a glance</span><span>✓ Secure access to your account</span></div>
+    <div class="showcase-watermark">A</div>
+  </aside>
+  <div class="form-card auth-form-card login-card">
+    <span class="eyebrow">Worker access</span><h2>Welcome back</h2><p class="muted">Enter your username or email and password to continue.</p>
+    <form method="post" class="form-grid single">
+      <label>Username or email<input name="identity" required autocomplete="username" placeholder="Enter your username or email"></label>
+      <label>Password<input type="password" name="password" required autocomplete="current-password" placeholder="Enter your password"></label>
+      <button class="btn btn-primary full" type="submit">Log in <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="form-foot">New to Acadexa? <a href="{{ url_for('register') }}">Create an account</a></p>
+    <p class="tiny-note">Forgot your password? <a href="{{ url_for('forgot_password') }}">Reset it by email</a>.</p>
+    <div class="auth-secure-note"><span>●</span> Your account information stays protected.</div>
+  </div>
+</section>
+{% endblock %}

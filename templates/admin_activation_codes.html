@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Activation Code Management · Acadexa{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">Telegram account verification</span><h1>Activation Code Management</h1><p>Search by permanent Worker ID to review the Telegram account linked by the worker and issue the final task-unlocking code.</p></div>
+<section class="form-card"><form method="get" class="form-inline"><label>Worker ID<input name="worker_id" value="{{ worker_id }}" placeholder="e.g. AB48291" required></label><button class="btn btn-primary">Find worker</button></form></section>
+{% if worker %}
+<section class="panel" id="admin-worker-activation-live" style="margin-top:1rem">
+  <h2>{{ worker.full_name }} · {{ worker.worker_id }}</h2>
+  <p>Username: {{ worker.username }} · Email: {{ worker.email }} · Contact / payout phone: {{ worker.phone or 'Not supplied' }}</p>
+  <p>Email/account: {{ 'Verified' if activation and activation.email_verified_at else 'Not initialized' }} · Telegram membership: {{ 'Bot verified' if (worker.telegram_user_id and worker.whatsapp_membership_confirmed) else 'Not verified' }} · Task access: {{ 'Active' if worker.whatsapp_verified else 'Locked / pending code' }}</p>
+  <p>Telegram identity: {% if worker.telegram_user_id %}{% if worker.telegram_username %}@{{ worker.telegram_username }} · {% endif %}ID {{ worker.telegram_user_id }}{% else %}Not linked yet{% endif %}</p>
+  {% if activation and activation.used_at %}
+    <p class="notice">The administrator-issued code was used successfully. Task activation is complete.</p>
+  {% elif activation and activation.admin_code_issued_at == 'SENDING' %}
+    <p class="notice">Email delivery is currently being processed. Duplicate sending is locked.</p>
+  {% elif activation and activation.admin_code_issued_at %}
+    <p class="notice">Code status: <strong>Sent — pending worker use.</strong> Sent at {{ activation.admin_code_issued_at }}; expires {{ activation.admin_code_expires or '24 hours after delivery' }}.</p>
+    <form method="post" action="{{ url_for('admin_verify_whatsapp',worker_id=worker.id) }}" onsubmit="return confirm('Invalidate the previous code and allow a new administrator-issued code for this confirmed member?');"><input type="hidden" name="action" value="revoke"><input type="hidden" name="note" value="Administrator reset activation code for reissue"><button class="btn btn-warning">Reset / reissue task activation code</button></form>
+  {% elif activation and activation.admin_code_encrypted and worker.telegram_user_id and worker.whatsapp_membership_confirmed %}
+    <p class="notice">Membership is confirmed. The administrator-saved task activation code has not yet been emailed.</p>
+    <form method="post" action="{{ url_for('admin_verify_whatsapp',worker_id=worker.id) }}"><input type="hidden" name="action" value="send_saved_code"><button class="btn btn-primary">Email saved task activation code</button></form>
+  {% elif activation and worker.telegram_user_id and worker.whatsapp_membership_confirmed %}
+    <p class="notice">Telegram account and official channel membership are confirmed. Set a unique code and email it to this worker to unlock My Tasks.</p>
+    <form method="post" action="{{ url_for('admin_verify_whatsapp',worker_id=worker.id) }}" class="stack-form"><input type="hidden" name="action" value="issue_code"><label>Set task activation code<input name="activation_code" minlength="6" maxlength="12" pattern="[A-Za-z0-9-]{6,12}" autocomplete="off" required placeholder="6–12 letters, numbers or hyphens"></label><button class="btn btn-primary">Issue & email task activation code</button></form>
+  {% else %}
+    <p class="notice">{% if not worker.telegram_user_id %}Waiting for the worker to join the official channel and connect their Telegram account through the Acadexa bot.{% else %}Telegram account is linked, but channel membership has not yet been verified by the bot. No task activation code can be issued yet.{% endif %}</p>
+  {% endif %}
+</section>
+{% elif worker_id %}<p class="notice">No worker was found with Worker ID {{ worker_id }}.</p>{% endif %}
+<p><a href="{{ url_for('admin_saved_activation_codes') }}">Open Send saved activation codes →</a></p>
+<p class="notice">Membership cannot be manually confirmed or overridden. The Acadexa bot links the Telegram user ID and checks channel membership directly. Only an administrator can set and email the final task-unlocking code, and only while membership is confirmed.</p>
+{% if worker %}
+<script>
+(()=>{const panel=document.getElementById('admin-worker-activation-live');if(!panel)return;let busy=false;setInterval(async()=>{if(busy||panel.contains(document.activeElement))return;busy=true;try{const r=await fetch(window.location.href,{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const d=new DOMParser().parseFromString(await r.text(),'text/html');const fresh=d.getElementById('admin-worker-activation-live');if(fresh)panel.innerHTML=fresh.innerHTML;}catch(_){}finally{busy=false;}},5000);})();
+</script>
+{% endif %}
+{% endblock %}

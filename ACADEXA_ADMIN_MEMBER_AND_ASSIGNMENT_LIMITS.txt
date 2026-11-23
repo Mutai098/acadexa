@@ -1,0 +1,5 @@
+ACADEXA ADMIN, MEMBER AND ASSIGNMENT POLICY
+
+Workers may receive unlimited assignments. The former three-active-assignment restriction and slot-grant process have been retired. Administrators allocate all work. From a worker management/history page, use “Add Assignment to this Worker”; the same Client–Worker Actions allocation form opens with the worker preselected. Administrators then choose the client and task, verify eligibility, set worker payable amount and deadline, and confirm.
+
+There is no public worker task catalogue and workers cannot self-claim tasks. Each allocated task remains independently tracked for submission, review, billing and payment.

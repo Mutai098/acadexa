@@ -1,0 +1,26 @@
+Acadexa withdrawal and Brevo reliability update
+
+Changes in this update
+- A withdrawal verification request is committed only after Brevo accepts the verification email.
+- If Brevo rejects the message or cannot be reached, the insert is rolled back. No withdrawal is recorded, no balance is reserved, and the admin queue cannot see it.
+- Unverified requests are excluded from available-balance deductions. Only verified pending/processing requests reserve funds; paid requests remain deducted.
+- Cancelling an unverified request deletes it and leaves the worker's available balance unchanged.
+- A resend replaces the stored code only after Brevo accepts the replacement email. If delivery fails, the previously stored code remains valid.
+- The admin withdrawal queue continues to include only verified requests.
+- Added Admin > Test Brevo email at /admin/test-email. It sends a real test message to an address entered by the administrator.
+- Brevo API rejection details are written to the local VS Code terminal without logging the API key.
+- Permanent worker deletion now removes notification, WhatsApp activation, education-level and saved-assignment child records before deleting the user row.
+
+Brevo local setup
+1. Open the Acadexa project .env file (not .env.example).
+2. Set BREVO_API_KEY to an active Brevo API v3 key.
+3. Set BREVO_SENDER_EMAIL to an email address/domain verified in Brevo.
+4. Optionally set BREVO_SENDER_NAME and BREVO_REPLY_TO_EMAIL.
+5. Restart python app.py.
+6. Sign in as admin and open /admin/test-email. Send a test to an inbox you can access.
+7. If the test fails, inspect the VS Code terminal for the Brevo HTTP status and response detail.
+
+Important
+- A successful API response means Brevo accepted the message for delivery; it does not guarantee that the recipient's inbox will place it in the Inbox rather than Spam/Junk.
+- Do not paste or share the BREVO_API_KEY. Keep .env out of ZIP files and source control.
+- Existing unverified withdrawal requests created before this update can be cancelled from the worker's withdrawal page. They are not counted as balance reservations after this update.

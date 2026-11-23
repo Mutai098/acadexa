@@ -1,0 +1,24 @@
+ACADEXA CLIENT PROFILE RETRIEVAL FIX
+
+This update fixes the client information retrieval control on the Prepare Assignments page.
+
+Changes:
+- The retrieval control is now a real button directly below the client selector.
+- Selecting a client automatically starts the same database lookup.
+- The lookup explicitly sends same-origin session credentials and disables caching.
+- The API returns JSON authentication/database/not-found errors instead of redirecting fetch requests to an HTML login page.
+- The page displays a clear success or failure message and fills the saved client profile fields when retrieval succeeds.
+
+Installation:
+1. Back up the current Acadexa folder and database.
+2. Stop the Flask server.
+3. Extract the patch into the existing project folder, replacing app.py and templates/admin_prepare_assignments.html.
+4. Do not replace .env, .venv, the database, uploads, or backups.
+5. Restart Acadexa and open Admin > Prepare Assignments.
+6. Select a client. The profile should load automatically. You can also tap "Retrieve client information from database" below the selector.
+7. Confirm that the status says the information was retrieved and the profile details are visible.
+
+If the lookup fails, the status line now displays the actual API error (including an expired administrator session) instead of silently leaving the fields blank.
+
+Validation performed for this package: Python compilation and JavaScript syntax checks. Run the full test suite in the project's Windows virtual environment:
+python -m unittest discover -s tests -v

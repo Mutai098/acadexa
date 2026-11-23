@@ -1,0 +1,88 @@
+ACADEXA TELEGRAM ACTIVATION FLOW UPDATE
+
+Changes in this update:
+1. The email-verified Telegram reminder now has a visible X close control.
+2. Closing the reminder dismisses only the overlay; the Join Acadexa Telegram channel link and pending-membership message remain on the activation page.
+3. If a worker later clicks My Tasks before activation is complete, they are redirected to the activation/unlock page rather than seeing My Tasks.
+4. The activation page clearly shows whether Telegram membership is pending or confirmed. The Join Telegram link is hidden after membership confirmation.
+5. The Acadexa Telegram bot links the worker's Telegram ID and confirms actual channel membership automatically. No email verification code or membership-check activation code is sent.
+6. Only an administrator can set and email the final task-unlocking code, and only while Telegram membership is confirmed. The worker enters that code on the activation page to unlock My Tasks. It is valid for 24 hours after successful delivery.
+
+Validation performed:
+- app.py Python compilation passed.
+- Jinja syntax parsing passed for templates/whatsapp_activation.html and templates/admin_activation_codes.html.
+- Full Flask/database/browser tests were not run in this build environment.
+
+
+FOLLOW-UP: PENDING AND SENT ACTIVATION-CODE QUEUES
+
+1. "Telegram membership & personal activation codes" is now the pre-delivery queue. It contains workers who have not yet received a successfully delivered personal activation code, including workers awaiting Telegram membership confirmation, code generation, or email delivery.
+2. If a code is generated/saved but email delivery has not succeeded, the worker remains in the first queue. An administrator can send the saved code from that queue or from the Worker ID management page.
+3. When email delivery succeeds, the worker is removed from the first queue and appears in "Send saved activation codes" with status "Sent — pending worker use".
+4. A sent-but-unused code is shown in the sent-code register only. Individual and bulk send actions reject codes that already have a delivery timestamp. The send endpoint first claims the unsent code using a SENDING marker to prevent concurrent duplicate sends.
+5. If delivery fails, the SENDING marker is cleared and the worker remains in the first queue for a later retry.
+6. After the worker successfully uses the code, used_at is set and the worker is removed from both pending queues; activation is complete.
+7. Telegram membership is now monitored through the bot's chat_member webhook. If a linked worker leaves the channel, task access is locked automatically, the previous task activation code is invalidated and an in-app notification is created. Rejoining restores the membership-confirmed state but requires a new administrator-issued task code.
+
+Validation for this follow-up:
+- Python compilation passed for all project Python files outside the bundled virtual environment.
+- Jinja parsing passed for all 59 HTML templates.
+- Checked admin dashboard markup for nested/unclosed forms: none found.
+- Full Flask/MySQL/browser/email integration tests were not run in this build environment.
+
+
+MEMBER EDUCATION PROFILE, ACCOUNT DELETION AND ACCESS LOCK UPDATE
+
+1. After a worker successfully enters their one-time personal activation code, Acadexa
+   redirects them to their profile to choose education levels. A worker must select at
+   least one and may select no more than three. The server validates the limit and
+   saves all selections in worker_education_levels; the first choice remains in the
+   legacy users.selected_education_level field for compatibility. Task eligibility
+   and repository matching accept any of the worker's saved levels.
+
+2. Admin Member Management now lists all non-admin member accounts, including clients.
+   Each account has a permanent Delete account & all history action. It removes the
+   account and account-linked database records, work/submission history, financial
+   records, activation data, notifications and relevant uploaded files. Deletion is
+   permanent and should only be used after the administrator confirms the email.
+
+3. Deactivating an already activated worker locks task access by setting is_active=0
+   and is_approved=0. It does NOT clear whatsapp_verified, whatsapp_verified_at or
+   whatsapp_membership_confirmed and does not modify the used activation code.
+   Telegram membership therefore remains confirmed.
+
+4. A worker whose activated account is locked sees the Account access locked screen.
+   My Tasks and task handling are blocked until the administrator approves/restores
+   access. The account is not sent back through Telegram activation and no new code is
+   generated. Admin Member Management displays an Approve / restore work access action
+   for a locked, already activated worker. Restoring sets is_active=1 and is_approved=1
+   while preserving Telegram membership, activation and task history.
+
+5. An administrator can intentionally allocate a task through that worker's
+   management area while the worker is locked. The assignment remains saved. The
+   in-app notification and email identify the account lock and explain that the task
+   can be handled after access is restored. Locked accounts remain excluded from
+   ordinary initial-allocation worker choices.
+
+Validation performed for this update: Python syntax/AST compilation and Jinja parsing
+for all 59 templates passed. Member-management form structure and static checks passed.
+The full Flask/MySQL/email integration suite was not executable in the Linux build
+container because the bundled environment contains Windows-specific native packages;
+run the project's tests on Windows after activating its existing .venv.
+
+
+TELEGRAM BOT ACCOUNT LINKING UPDATE (2026-11-21)
+- Phone number is no longer requested or required for Telegram membership verification. Existing phone values remain intact for optional contact and payout use.
+- Workers verify their Acadexa email, join the official channel, and open a short-lived one-time deep link to the Acadexa Telegram bot.
+- The bot links the worker's Telegram numeric user ID (and optional Telegram username) to the Acadexa account. A unique database index prevents one Telegram account from being linked to multiple workers.
+- The bot calls Telegram getChatMember for the configured official channel and confirms membership only when Telegram reports creator, administrator, member, or restricted with is_member=true.
+- Admin manual membership confirmation has been disabled. Membership is verified automatically by the bot; the final task-unlocking code is manually set and emailed by an administrator only after membership confirmation. Email delivery failures leave the saved code available for an administrator retry.
+- Link tokens are stored as SHA-256 hashes, expire after 15 minutes, and are claimed once.
+- Setup instructions and webhook registration helper are in ACADEXA_TELEGRAM_BOT_LINKING_SETUP.txt and configure_telegram_webhook.py.
+
+
+LATEST ACTIVATION BEHAVIOUR (2026-11-21)
+- Removed the separate email OTP used during activation. The account's authenticated Acadexa login is used for the account identity; Telegram bot membership is the membership proof.
+- The activation page automatically switches to the confirmed-membership view when the webhook confirms membership. Telegram instructions are hidden while membership is confirmed; the task-code field and green WhatsApp Help Desk button are shown.
+- If a worker leaves the channel, the webhook automatically locks task access and requires an administrator to issue a new code after the worker rejoins.
+- Activation status polls every 4 seconds; worker notification badges and the notification list update every 5 seconds; admin activation queues refresh in place every 5–8 seconds.

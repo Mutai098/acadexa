@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Prepare Tasks · Acadexa{% endblock %}
+{% block content %}
+<div class="page-heading">
+ <span class="eyebrow">Administrator workspace · Stage A</span>
+ <h1>Prepare tasks</h1>
+ <p>Choose a client, then select a subject and one of its saved task titles. Acadexa loads country-specific titles and exactly three questions for the client's education level from the existing database.</p>
+ <div class="admin-shortcuts"><a href="{{ url_for('admin_allocation_batches') }}">Allocation batches →</a>{% if preselected_worker %}<a href="{{ url_for('admin_worker_history',worker_id=preselected_worker.id) }}">Back to worker record →</a>{% endif %}</div>
+ {% if preselected_worker %}<p><strong>Worker:</strong> {{ preselected_worker.worker_id }} · {{ preselected_worker.full_name }}. The worker will be checked again before allocation.</p>{% endif %}
+</div>
+{% if not clients %}
+<div class="empty-state"><h3>No active clients available</h3><p>Add or activate a client profile before preparing tasks.</p></div>
+{% else %}
+<section class="form-card task-preparation-card">
+ <form method="post" class="stack-form" id="prepare-form">
+  <input type="hidden" name="question_source" value="assignment_database">
+  <h2>Step 1 · Select the client</h2>
+  <label>Find a client by name or unique reference<input type="search" id="client-search" placeholder="e.g. CL-000123 or a student name"></label>
+  <label>Client directory<select name="client_id" id="client-select" required><option value="">Choose a client</option>{% for c in clients %}<option value="{{ c.id }}" {% if preselected_client_id and preselected_client_id==c.id %}selected{% endif %}>{{ c.public_id }} · {{ c.name }} · {{ c.institution }} · {{ c.country }} · {{ c.education_level or 'Level not set' }}</option>{% endfor %}</select></label>
+  <p id="client-load-status" class="muted" role="status">Select a client to retrieve the saved profile from the database.</p>
+  <p><button type="button" id="retrieve-client-profile" class="text-link btn btn-quiet" data-profile-url="{{ url_for('api_admin_client_profile', client_id=0) }}">Retrieve client information from database ↻</button></p>
+  <div class="detail-facts" id="client-facts" hidden>
+   <div><small>Unique client reference</small><b id="client-ref">—</b></div><div><small>Client name</small><b id="client-name">—</b></div>
+   <div><small>Country</small><b id="client-country">—</b></div><div><small>State / region</small><b id="client-state">—</b></div>
+   <div><small>School / institution</small><b id="client-institution">—</b></div><div><small>Education level</small><b id="client-education">—</b></div>
+   <div><small>Client email</small><b id="client-email">—</b></div><div><small>Phone</small><b id="client-phone">—</b></div>
+   <div><small>Saved billing arrangement (USD)</small><b id="client-amount">—</b></div>
+  </div>
+  <h2>Step 2 · Choose a subject</h2>
+  <label>Subject<select id="subject-select" name="subject" disabled required><option value="">Retrieve a client profile first</option></select><small id="subject-help" class="muted">Subjects are loaded from saved tasks matching the client's country and education level.</small></label>
+  <h2>Step 3 · Choose a task title</h2>
+  <label>Available task titles<select id="title-select" disabled required><option value="">Choose a subject first</option></select></label>
+  <h2>Step 4 · Review the three questions</h2>
+  <p class="muted">Every saved task contains exactly three questions. All three are included automatically; individual questions cannot be removed.</p>
+  <div id="question-list" class="stack-form"><div class="notice">Retrieve a client profile, then choose a subject and task title.</div></div>
+  <div class="detail-facts"><div><small>Questions in this task</small><b id="selected-count">0 / 3</b></div><div><small>Task files</small><b id="selected-task-count">0</b></div></div>
+  <div class="notice">Task source: existing Acadexa database only. The selected task is checked again for country, education level and subject before it is prepared. Stage B then checks worker eligibility, price and deadline.</div>
+  <div class="full"><button class="btn btn-primary" id="prepare-submit" disabled>Save task selection and continue →</button></div>
+ </form>
+</section>
+{% endif %}
+<div id="question-catalog" hidden>{% for q in question_catalog %}<div class="question-bank-item" data-repo="{{ q.repo_id }}" data-index="{{ q.index }}" data-country="{{ q.country|e }}" data-region="{{ q.region|e }}" data-subject="{{ q.subject|e }}" data-title="{{ q.title|e }}" data-description="{{ q.description|e }}" data-education="{{ q.education_level|e }}" data-prompt="{{ q.prompt|e }}"></div>{% endfor %}</div>
+<script>
+(()=>{
+ const client=document.getElementById('client-select'),clientSearch=document.getElementById('client-search'),subject=document.getElementById('subject-select'),title=document.getElementById('title-select'),list=document.getElementById('question-list'),facts=document.getElementById('client-facts'),status=document.getElementById('client-load-status'),submit=document.getElementById('prepare-submit'),count=document.getElementById('selected-count'),taskCount=document.getElementById('selected-task-count'),retrieveButton=document.getElementById('retrieve-client-profile');
+ if(!client)return;
+ const catalog=[...document.querySelectorAll('.question-bank-item')],norm=x=>(x||'').trim().toLocaleLowerCase().replace(/\s+/g,' ');
+ const countryKey=x=>({usa:'united states','u.s.a.':'united states',us:'united states',uk:'united kingdom','great britain':'united kingdom'}[norm(x)]||norm(x));
+ const levelKey=x=>{const v=norm(x).replace(/[–—]/g,'-');if(['secondary / high school','secondary school','high school','senior secondary','gcse','a-level','ncea','middle school','intermediate school'].includes(v))return 'secondary / high school';if(['college / diploma','college','diploma','further education','vet / tafe','vocational education'].includes(v))return 'college / diploma';if(['undergraduate','bachelor','bachelors',"bachelor's",'undergraduate degree'].includes(v))return 'undergraduate';return v;};
+ let profile=null,clientRows=[],matching=[],loading=false;
+ const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value||'Not provided';};
+ function resetDependent(){clientRows=[];matching=[];profile=null;facts.hidden=true;subject.replaceChildren(new Option('Retrieve a client profile first',''));subject.disabled=true;title.replaceChildren(new Option('Choose a subject first',''));title.disabled=true;list.innerHTML='<div class="notice">Select a client to load matching subjects and task titles.</div>';updateSelected();}
+ function updateSelected(){const n=matching.length;count.textContent=`${n} / 3`;taskCount.textContent=title.value&&n===3?'1':'0';submit.disabled=loading||!profile||!subject.value||!title.value||n!==3;}
+ function showQuestions(){list.replaceChildren();matching.forEach((q,i)=>{const card=document.createElement('div');card.className='structured-question';const heading=document.createElement('b');heading.textContent=`Question ${i+1}`;const prompt=document.createElement('p');prompt.textContent=q.dataset.prompt;prompt.style.margin='.4rem 0 0';card.append(heading,prompt);const hidden=document.createElement('input');hidden.type='hidden';hidden.name='selected_questions';hidden.value=q.dataset.repo+':'+q.dataset.index;card.append(hidden);list.append(card);});if(matching.length!==3){const note=document.createElement('div');note.className='notice';note.textContent='This database title does not contain exactly three valid questions and cannot be allocated.';list.append(note);}updateSelected();}
+ function populateTitles(){const rows=clientRows.filter(q=>norm(q.dataset.subject)===norm(subject.value));title.replaceChildren(new Option('Choose a task title',''));const titles=[...new Set(rows.map(q=>q.dataset.title).filter(Boolean))].sort((a,b)=>a.localeCompare(b));titles.forEach(x=>title.add(new Option(x,x)));title.disabled=!titles.length;matching=[];list.innerHTML=titles.length?'<div class="notice">Choose a task title to preview its three questions.</div>':'<div class="notice">No saved task titles are available for this subject, country and education level.</div>';updateSelected();}
+ function populateSubjects(){const available=[...new Set(clientRows.map(q=>q.dataset.subject).filter(Boolean))].sort((a,b)=>a.localeCompare(b));subject.replaceChildren(new Option('Choose a subject',''));available.forEach(x=>subject.add(new Option(x,x)));subject.disabled=!available.length;document.getElementById('subject-help').textContent=available.length?`Subjects loaded for ${profile.education_level} in ${profile.country}.`:'No saved subjects are available for this country and education level.';populateTitles();}
+ async function loadClient(){resetDependent();const id=client.value;if(!id){status.textContent='Select a client first, then retrieve the saved profile.';return;}loading=true;submit.disabled=true;status.textContent='Retrieving the selected client from the database…';if(retrieveButton){retrieveButton.disabled=true;retrieveButton.textContent='Retrieving client information…';}try{const endpoint=retrieveButton?.dataset.profileUrl||'/api/admin/clients/0/profile';const url=endpoint.replace(/0\/profile$/,encodeURIComponent(id)+'/profile');const response=await fetch(url,{method:'GET',credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}});const contentType=response.headers.get('content-type')||'';if(!contentType.toLowerCase().includes('application/json')){if(response.redirected)throw new Error('Your administrator session may have expired. Sign in again and retry.');throw new Error('The client lookup returned an unexpected page instead of client data.');}const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||`Client lookup failed (HTTP ${response.status}).`);profile=data.client||{};for(const [field,key] of [['client-ref','public_id'],['client-name','name'],['client-country','country'],['client-state','state'],['client-institution','institution'],['client-education','education_level'],['client-email','email'],['client-phone','phone'],['client-amount','arrangement_amount']])setText(field,profile[key]===0?'0':String(profile[key]??''));facts.hidden=false;status.textContent=profile.education_level?'✓ Client information retrieved and filled from the database.':'Client record retrieved, but education level is missing.';clientRows=catalog.filter(q=>countryKey(q.dataset.country)===countryKey(profile.country)&&levelKey(q.dataset.education)===levelKey(profile.education_level)&&(!norm(q.dataset.region)||!norm(profile.state)||norm(q.dataset.region)===norm(profile.state)));populateSubjects();if(!profile.education_level)status.textContent='Client record retrieved, but education level is missing. Update the client record first.';if(!subject.disabled){subject.focus({preventScroll:true});subject.scrollIntoView({behavior:'smooth',block:'center'});}}catch(err){status.textContent='Client information was not filled: '+(err?.message||'Unknown lookup error.');facts.hidden=true;profile=null;updateSelected();}finally{loading=false;if(retrieveButton){retrieveButton.disabled=false;retrieveButton.textContent='Retrieve client information from database ↻';}updateSelected();}}
+ if(clientSearch)clientSearch.addEventListener('input',()=>{const q=norm(clientSearch.value);[...client.options].forEach((o,i)=>{if(i)o.hidden=!!q&&!norm(o.textContent).includes(q);});});
+ if(retrieveButton)retrieveButton.addEventListener('click',loadClient);client.addEventListener('change',loadClient);subject.addEventListener('change',populateTitles);title.addEventListener('change',()=>{matching=clientRows.filter(q=>norm(q.dataset.subject)===norm(subject.value)&&norm(q.dataset.title)===norm(title.value)).sort((a,b)=>Number(a.dataset.index)-Number(b.dataset.index));showQuestions();});
+ document.getElementById('prepare-form').addEventListener('submit',e=>{if(!profile||!profile.education_level||!subject.value||!title.value||matching.length!==3||list.querySelectorAll('input[name="selected_questions"]').length!==3){e.preventDefault();alert('Retrieve the client profile, choose a subject and select a title containing exactly three questions.');}});
+ if(client.value)loadClient();else resetDependent();
+})();
+</script>
+{% endblock %}

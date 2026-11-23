@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Create account | Acadexa{% endblock %}
+{% block content %}
+<section class="auth-shell register-shell">
+  <aside class="auth-showcase register-showcase">
+    <a class="auth-brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='acadexa-icon-192.png') }}" alt=""><span>Acadexa<small>TASKS · PROGRESS · EARNINGS</small></span></a>
+    <span class="eyebrow">Start with Acadexa</span>
+    <h1>Put your skills to work.</h1>
+    <p>Create your worker account and take the first step towards client task opportunities that match your strengths.</p>
+    <div class="join-steps"><div><b>01</b><span><strong>Register your details</strong><small>Set up your worker profile.</small></span></div><div><b>02</b><span><strong>Complete activation steps</strong><small>Follow the account activation instructions.</small></span></div><div><b>03</b><span><strong>View tasks allocated to you</strong><small>Acadexa allocates suitable client tasks to your My Tasks page.</small></span></div></div>
+    <div class="showcase-watermark">A</div>
+  </aside>
+  <div class="form-card auth-form-card register-card">
+    <span class="eyebrow">Join the community</span><h2>Create an account</h2><p class="muted">Your Acadexa journey starts with a few details.</p>
+    <form method="post" class="form-grid" autocomplete="off">
+      <input type="hidden" name="country" value="Kenya">
+      <div class="full notice"><b>Next step:</b> After registration, log in to view tasks allocated to you. Verify your email, connect your Telegram account through the Acadexa bot, and complete the activation-code check before handling work. Your contact / payout phone number is optional and does not need to match Telegram.</div>
+      <label>Full name<input name="full_name" required maxlength="100" autocomplete="off" placeholder="Your full name"></label>
+      <label>Username<input name="username" required minlength="3" maxlength="40" autocomplete="off" placeholder="Choose a username"></label>
+      <label>Email address<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label>Phone number <span class="optional">optional</span><input type="tel" name="phone" autocomplete="tel" placeholder="e.g. 0712345678 or +254712345678"><small>Optional contact / payout number only. Telegram identity is verified securely through the Acadexa bot; this number is not used for Telegram membership checks.</small></label>
+      <label class="full">Short introduction <span class="optional">optional</span><textarea name="bio" autocomplete="off" rows="3" placeholder="Tell members a little about yourself"></textarea></label>
+      <label class="full">Password<input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Create a secure password"><small>Use at least 8 characters.</small></label>
+      <button class="btn btn-primary full" type="submit" data-loading-text="Creating account">Create account <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="form-foot">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

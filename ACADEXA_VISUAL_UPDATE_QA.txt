@@ -1,0 +1,35 @@
+ACADEXA VISUAL UPDATE - QA REPORT
+Release: 2026-11-16
+
+SOURCE
+- Rebuilt from the original acadexa(1).zip upload in this conversation.
+- Existing app.py and its route/database logic were retained unchanged.
+- Existing dashboard, admin, messaging, assignment, activation, payment, and profile templates were retained; the shared base shell/styles were refreshed.
+
+CHANGES
+- Fixed header branding: the square Acadexa mark is displayed at a controlled 48px size, with the product name and tagline as separate text. This avoids rendering the full horizontal SVG wordmark as an oversized header image.
+- Rebuilt public homepage layout and hero presentation.
+- Rebuilt login and registration presentation while preserving form POST methods, endpoint URLs, and existing input names/constraints.
+- Button-style navigation links for logged-out, member, and admin navigation.
+- Added responsive layouts for desktop, tablet, and mobile, including single-column auth forms on narrow screens and overflow protection.
+- Added stylesheet cache-busting query string and critical header image sizing.
+- Preserved MySQL/PostgreSQL adapter code and .env.example configuration guidance.
+
+AUTOMATED CHECKS
+- Python app.py compile: PASS
+- Jinja parsing for all HTML templates: PASS
+- CSS parse (tinycss2): PASS, zero top-level parse errors
+- Login form field names (identity, password): PASS
+- Registration fields (full_name, username, email, phone, bio, password, country): PASS
+- Existing application source app.py retained: PASS
+- Existing templates outside home/login/register/base retained: PASS
+
+NOT RUN / REQUIRES USER ENVIRONMENT
+- Full Flask server/browser interaction test: not run in this build environment because Flask runtime dependencies and a browser executable were not available here.
+- Database integration tests against XAMPP MySQL and live PostgreSQL: not run. Use a separate local test database before deployment.
+- Real registration/login/assignment transactions must be smoke-tested locally before production deployment.
+
+SECURITY / PACKAGING
+- The uploaded .env file is intentionally excluded because it can contain live credentials.
+- The uploaded .venv directory, Python bytecode, and local runtime artifacts are excluded. Reinstall dependencies with pip install -r requirements.txt.
+- .env.example is included. Keep local and production credentials in separate environment files/settings.

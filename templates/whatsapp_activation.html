@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Worker activation · Acadexa{% endblock %}
+{% block content %}
+<section class="activation-shell" id="activation-live-panel" data-membership="{{ 1 if user.whatsapp_membership_confirmed and user.telegram_user_id else 0 }}" data-activated="{{ 1 if user.whatsapp_verified else 0 }}" data-code-issued="{{ 1 if activation_code_issued and not activation_code_expired else 0 }}">
+  <div class="activation-hero">
+    {% if user.whatsapp_membership_confirmed and user.telegram_user_id %}
+      <span class="eyebrow">IMPORTANT</span>
+      <h1>Telegram Membership verified · awaiting task activation code</h1>
+      <p>Your Telegram membership has been verified. Please follow the WhatsApp instructions below to contact an available agent.</p>
+    {% else %}
+      <span class="eyebrow">Worker account activation</span>
+      <h1>Complete your activation</h1>
+      <p>Join the official Acadexa Telegram channel and connect your Telegram account. Acadexa verifies membership automatically. No membership-check activation code is sent.</p>
+      <div class="activation-progress">
+        <div class="activation-step"><span>1</span><div><b>Join the Telegram channel</b><small>Join the official Acadexa community.</small></div></div>
+        <div class="activation-step"><span>2</span><div><b>Connect your Telegram account</b><small>The bot securely links your Telegram account to your Worker ID and confirms membership.</small></div></div>
+        <div class="activation-step"><span>3</span><div><b>Receive your task activation code</b><small>Only an administrator issues this code after membership is confirmed. It is sent to your registered email.</small></div></div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="activation-side" {% if user.whatsapp_membership_confirmed and user.telegram_user_id %}style="grid-column:1/-1;max-width:760px;width:100%;justify-self:center"{% endif %}>
+    {% if not (user.whatsapp_membership_confirmed and user.telegram_user_id) %}
+    <div class="activation-status-card">
+      <span class="eyebrow">Account status</span>
+      <h2>{{ user.full_name }}</h2>
+      <p>@{{ user.username }} · {{ user.email }}</p>
+      <p><strong>Worker ID:</strong> {{ user.worker_id }}</p>
+      <div class="status-list">
+        <div><span>Telegram account</span><b class="{{ 'text-good' if user.telegram_user_id else 'text-wait' }}">{{ ('@' ~ user.telegram_username) if user.telegram_username else ('Connected' if user.telegram_user_id else 'Not connected') }}</b></div>
+        <div><span>Channel membership</span><b class="{{ 'text-good' if user.whatsapp_membership_confirmed else 'text-wait' }}">{{ 'Confirmed · monitored automatically' if user.whatsapp_membership_confirmed else 'Awaiting bot verification' }}</b></div>
+        <div><span>Task activation code</span><b class="{{ 'text-good' if activation_code_issued and not activation_code_expired else 'text-wait' }}">{{ 'Emailed by administrator' if activation_code_issued and not activation_code_expired else ('Expired' if activation_code_expired else 'Awaiting administrator') }}</b></div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="activation-form-card">
+      {% if user.whatsapp_membership_confirmed and user.telegram_user_id %}
+        <p style="font-weight:650;color:#334155;margin-top:0">👇 Kindly tap the green link below to chat with an available agent on WhatsApp.</p>
+        {% if whatsapp_url %}
+          <a class="btn full" style="display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 20px;background:#168447;border:1px solid #168447;color:#fff" href="{{ whatsapp_url }}" target="_blank" rel="noopener" aria-label="Chat with an available Acadexa agent on WhatsApp">
+            <svg viewBox="0 0 32 32" width="21" height="21" aria-hidden="true" fill="currentColor"><path d="M16.02 3.2A12.65 12.65 0 0 0 5.1 22.22L3.4 28.4l6.33-1.66A12.66 12.66 0 1 0 16.02 3.2Zm0 23.02c-1.9 0-3.77-.51-5.4-1.48l-.39-.23-3.76.99 1-3.66-.25-.38a10.34 10.34 0 1 1 8.8 4.76Zm5.68-7.75c-.31-.16-1.83-.9-2.11-1-.28-.1-.49-.16-.69.16-.2.31-.8 1-.98 1.2-.18.2-.36.23-.67.08-.31-.16-1.3-.48-2.48-1.52-.92-.82-1.54-1.83-1.72-2.14-.18-.31-.02-.48.14-.64.14-.14.31-.36.46-.54.15-.18.2-.31.31-.52.1-.2.05-.39-.03-.54-.08-.16-.69-1.66-.95-2.27-.25-.59-.5-.51-.69-.52h-.59c-.2 0-.54.08-.82.39-.28.31-1.08 1.05-1.08 2.56s1.1 2.97 1.26 3.18c.15.2 2.17 3.31 5.26 4.64.74.32 1.32.51 1.77.65.74.23 1.42.2 1.96.12.6-.09 1.83-.75 2.09-1.47.26-.72.26-1.34.18-1.47-.08-.13-.28-.2-.59-.36Z"/></svg>
+            Chat Available Agent
+          </a>
+        {% endif %}
+        <h2 style="margin:0 0 8px">Task activation code</h2>
+        {% if activation_code_expired %}
+          <div class="notice notice-error"><b>Your administrator-issued task code has expired.</b><br>Contact the Help Desk to request administrator review and a replacement code.</div>
+        {% elif activation_code_issued and code_row and not code_row.used_at %}
+          <p>Your administrator-issued task activation code was sent to <strong>{{ user.email }}</strong>. Enter it below to unlock My Tasks. It expires 24 hours after delivery.</p>
+        {% else %}
+          <p>Your task activation code will be available here once it has been issued by Acadexa.</p>
+        {% endif %}
+
+        {% if not activation_code_expired %}
+          <form method="post" class="stack-form" style="margin-top:14px">
+            <input type="hidden" name="action" value="activate_with_code">
+            <label>Enter your administrator-issued activation code<input name="activation_code" minlength="6" maxlength="12" autocomplete="one-time-code" required placeholder="Enter the code sent to your email"></label>
+            <button class="btn btn-primary full" {% if not activation_code_issued or not code_row or code_row.used_at %}disabled title="Waiting for the administrator to email your code"{% endif %}>Unlock My Tasks</button>
+          </form>
+        {% endif %}
+
+      {% else %}
+        <h2>Complete Telegram membership verification</h2>
+        <p>Join the official channel, then connect the same Telegram account through the Acadexa verification bot.</p>
+        <a class="btn btn-primary full" href="{{ group_url }}" target="_blank" rel="noopener">Join the Telegram channel ↗</a>
+        {% if bot_url %}
+          <a class="btn btn-primary full" style="margin-top:10px" href="{{ bot_url }}" target="_blank" rel="noopener">Connect your Telegram account ↗</a>
+          <div class="notice notice-wait" style="margin-top:10px">Open the bot and press <strong>Start</strong>. This one-time link expires after 15 minutes.</div>
+        {% elif telegram_link_expired %}
+          <div class="notice notice-error" style="margin-top:10px"><b>Your Telegram connection link has expired.</b><br>Generate a fresh link below.</div>
+          <form method="post" class="stack-form" style="margin-top:10px"><input type="hidden" name="action" value="create_telegram_link"><button class="btn btn-primary full">Generate a new Telegram connection link</button></form>
+        {% elif telegram_link_used %}
+          <div class="notice notice-wait" style="margin-top:10px">The previous connection link was already used. If your account is not connected, generate a fresh link.</div>
+          <form method="post" class="stack-form" style="margin-top:10px"><input type="hidden" name="action" value="create_telegram_link"><button class="btn btn-primary full">Generate a new Telegram connection link</button></form>
+        {% else %}
+          <form method="post" class="stack-form" style="margin-top:10px"><input type="hidden" name="action" value="create_telegram_link"><button class="btn btn-primary full">Generate Telegram connection link</button></form>
+        {% endif %}
+        <div class="notice notice-wait" style="margin-top:16px">The membership check is automatic. You will not receive a code for this step. After the bot confirms membership, the administrator can issue your task-unlocking code.</div>
+      {% endif %}
+      <a class="text-link" href="{{ url_for('my_assignments') }}">← Back to My Tasks</a>
+    </div>
+  </div>
+</section>
+<script>
+(()=>{
+ const panel=document.getElementById('activation-live-panel');if(!panel)return;
+ let previous={membership:panel.dataset.membership==='1',activated:panel.dataset.activated==='1',code:panel.dataset.codeIssued==='1'};
+ async function poll(){try{const r=await fetch('{{ url_for("activation_live_status") }}',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});if(!r.ok)return;const d=await r.json();
+  const next={membership:d.membership_confirmed&&d.telegram_linked,activated:d.activated,code:d.code_issued&&!d.code_expired};
+  if(next.membership!==previous.membership||next.activated!==previous.activated||next.code!==previous.code){window.location.reload();return;}
+ }catch(_){}}
+ setInterval(poll,4000);
+})();
+</script>
+{% endblock %}

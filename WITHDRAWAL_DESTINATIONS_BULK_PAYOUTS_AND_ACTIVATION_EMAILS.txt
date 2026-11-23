@@ -1,0 +1,24 @@
+ACADEXA WITHDRAWAL DESTINATIONS, BULK PAYOUTS AND ACTIVATION EMAILS
+
+WORKER PAYOUT DESTINATION
+- The worker selects Safaricom, Airtel or Bank in the withdrawal form.
+- Each withdrawal stores a snapshot of the selected payment method and destination. The administrator sees the destination and does not select a payment method again.
+- Bank details include bank country, bank name, optional SWIFT/BIC, account holder and account number. The bank country list is based on ISO 3166 country data. Bank name suggestions include common institutions; the field also accepts any official bank name typed by the worker.
+- The bank directory suggestions are not represented as an exhaustive licensed global bank directory. For official BIC verification, the form links to SWIFTRef's public BIC Search. Full SWIFTRef reference datasets/API access may require a commercial subscription.
+
+ADMIN BULK MARK-PAID
+- A separate Bulk mark withdrawals as paid section lists code-verified pending/processing requests.
+- The administrator must select requests and enter an individual, unique actual transfer reference for each one.
+- The action only marks a request paid after the administrator confirms that the external transfer was actually sent. It allocates the paid amount, writes audit history, sends an individual email and creates an in-app notification.
+- Acadexa does not initiate the external M-Pesa, Airtel Money or bank transfer. Admin approval/processing is not the same as payment completion.
+
+PAYMENT-COMPLETION EMAIL
+Subject: Acadexa: withdrawal paid — transfer confirmed
+Includes the WD reference, amount in USD, estimated KSh, saved payout destination, processing date and actual transfer reference. It advises the worker to contact support with the WD reference if the funds do not arrive.
+
+ACTIVATION CODE EMAIL
+- Admin can save individual or selected workers' codes without sending.
+- Codes are encrypted at rest using a key derived from SECRET_KEY. Keep SECRET_KEY stable; rotating it makes previously saved encrypted codes unreadable.
+- Admin can send a saved code individually or bulk-send to selected account owners.
+- The 24-hour code validity begins when Brevo successfully accepts the email, not when the admin saves the code.
+- Codes are unique, single-account, and email delivery failures leave the code saved for retry.

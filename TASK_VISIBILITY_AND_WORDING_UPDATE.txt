@@ -1,0 +1,18 @@
+ACADEXA TASK VISIBILITY AND WORDING UPDATE
+
+Changes:
+- Updated user-facing terminology from assignment(s) to task(s) across admin and worker templates.
+- Changed the preparation page heading/title to Prepare Tasks.
+- Applied high-contrast dark form fields matching the Task Repository styling to Prepare Tasks.
+- Kept backend route names, database tables, Python identifiers, CSS component names and stored historical data unchanged to avoid breaking compatibility.
+- Added a stylesheet cache-busting version so browsers fetch the new styles.
+
+Install:
+1. Back up the current project.
+2. Stop Acadexa.
+3. Extract this ZIP into C:\project\acadexa and replace the included files.
+4. Preserve .env, .venv, the database, uploads and backups.
+5. Restart Acadexa and hard-refresh the browser with Ctrl+F5.
+6. Run: python -m unittest discover -s tests -v
+
+This is a presentation/wording patch. It does not rename database tables or internal Python route/function identifiers.

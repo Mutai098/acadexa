@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Worker Star Reviews · Acadexa{% endblock %}
+{% block content %}
+<div class="page-heading"><span class="eyebrow">Quality and punctuality</span><h1>Worker Star Reviews</h1><p>Acadexa calculates a suggested rating from loyalty and deadline performance. Administrator confirmation applies the rating.</p></div>
+<div class="table-wrap"><table class="data-table"><thead><tr><th>Worker</th><th>Worker ID</th><th>Loyalty</th><th>On-time tasks</th><th>Suggested stars</th><th>Current stars</th><th>Action</th></tr></thead><tbody>
+{% for w in workers %}<tr><td>{{ w.full_name }}</td><td>{{ w.worker_id }}</td><td>{{ w.loyalty_points }}</td><td>{{ w.punctuality }}</td><td>{{ '★' * w.suggested }}{{ '☆' * (10-w.suggested) }} ({{ w.suggested }}/10)</td><td>{{ w.star_rating }}/10</td><td><form method="post" action="{{ url_for('admin_confirm_worker_stars',worker_id=w.id) }}"><input type="hidden" name="stars" value="{{ w.suggested }}"><button class="btn btn-primary btn-small">Confirm rating</button></form></td></tr>{% else %}<tr><td colspan="7">No workers found.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

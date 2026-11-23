@@ -1,0 +1,46 @@
+ACADEXA TELEGRAM ADMIN-ISSUED ACTIVATION UPDATE
+================================================
+
+This update changes the activation flow so Telegram account linking and
+channel-membership verification are automatic, but the final activation code
+is generated and emailed only after an administrator explicitly clicks the
+Issue final activation code action.
+
+FILES CHANGED
+- app.py
+- configure_telegram_webhook.py
+- templates/admin_dashboard.html
+- templates/admin_activation_codes.html
+- templates/whatsapp_activation.html
+- ACADEXA_TELEGRAM_BOT_LINKING_SETUP.txt
+- TELEGRAM_ADMIN_ISSUANCE_UPDATE.md
+
+INSTALLATION (Windows PowerShell)
+1. Back up your existing Acadexa folder and MySQL database first.
+2. Extract this patch into C:\project\acadexa, allowing the listed files to be
+   replaced. Do not replace or delete your .env, database, uploads, backups or
+   virtual environment.
+3. Activate your existing virtual environment:
+      .\.venv\Scripts\Activate.ps1
+4. Ensure the existing .env has the correct Telegram bot token, bot username,
+   channel ID, webhook secret and current public HTTPS URL. Do not share these
+   values in chat.
+5. Keep the Flask app and ngrok/public HTTPS tunnel running.
+6. Run:
+      python configure_telegram_webhook.py
+   This registers Telegram message and chat_member updates. Re-run it whenever
+   the public HTTPS URL changes.
+
+EXPECTED BEHAVIOUR
+- Worker verifies email, joins @AcadexaKe and connects using the one-time
+  Acadexa-generated bot link.
+- Bot links the Telegram ID to the worker and checks membership automatically.
+- chat_member updates automatically change the linked worker's membership
+  status when they join or leave.
+- Eligible workers appear in Admin > Telegram activation codes.
+- Only an administrator can click Issue final activation code. Telegram never
+  creates or emails the final code automatically.
+- Failed email delivery leaves the admin-generated code saved for an
+  administrator to retry.
+
+No database reset or work-history reset is required. Existing records are kept.

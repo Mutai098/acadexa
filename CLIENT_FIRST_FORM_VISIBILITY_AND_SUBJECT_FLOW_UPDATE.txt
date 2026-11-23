@@ -1,0 +1,25 @@
+ACADEXA — CLIENT PROFILE VISIBILITY AND SUBJECT-FIRST PREPARATION UPDATE
+
+What changed
+1. Client details now use dark, high-contrast text on light profile panels in the dark administrator theme. Values such as client name, country, region, institution and education level are readable.
+2. The database retrieval control is styled as a visible button/link below the client selector. Selecting a client still triggers retrieval automatically; the control can also be tapped to retrieve again.
+3. After a successful profile lookup, Acadexa loads the subject dropdown from the selected client's saved education level and focuses/scrolls the subject field into view.
+4. The preparation sequence is now: select client -> retrieve profile -> choose subject -> choose task source -> choose title -> choose questions, or upload a task file -> save prepared task -> continue to worker allocation.
+5. Subject choices include level-appropriate options even when the repository has no saved task for that subject yet. In that case, the page explains that no title/questions are available and the administrator can choose another source or upload a task file.
+6. Repository question filtering retains country, state/region and education-level matching. Older country and education labels are normalized (for example USA/United States and legacy Secondary School/High School labels).
+7. Server-side validation uses the same country and education-level normalization, so the browser's filtered results and final save validation agree.
+
+Install (recommended patch)
+1. Back up the current project and database.
+2. Stop the Flask server with Ctrl+C.
+3. Extract the patch ZIP into the existing C:\project\acadexa folder and replace the included files.
+4. Do not replace .env, .venv, your database, uploads, or backups.
+5. Restart Acadexa and open Admin > Prepare Assignments.
+6. Select a client. The profile should load automatically; the detail values should be dark and readable. The Subject dropdown should become enabled and the page should bring it into view.
+7. Choose a subject and task source. For repository/database sources, choose a title and questions. For upload, enter a title and instructions and attach the file. Save and continue to the existing worker-allocation stage.
+
+Validation
+- Python app.py compilation passed.
+- The modified inline JavaScript passed Node syntax validation.
+- Full Flask tests could not be run in the packaging environment because Flask is not installed there. Run in the project's Windows virtual environment:
+  python -m unittest discover -s tests -v

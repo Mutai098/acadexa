@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Review submitted task · Acadexa{% endblock %}
+{% block content %}
+<section class="form-card" style="max-width:850px;margin:2rem auto">
+ {% if invalid %}
+  <div class="empty-state"><h1>Review link unavailable</h1><p>This private link is invalid, expired or has already been used. Contact Acadexa if you need a new review link.</p></div>
+ {% elif confirmed %}
+  <div class="notice notice-success"><h1>Thank you for confirming!</h1><p>You marked <strong>{{ claim.title }}</strong> as Well Done. The worker's earning has been added to pending payment. An Acadexa administrator must still approve the payment before it becomes available to the worker.</p></div>
+ {% elif already_done %}
+  <div class="notice"><h1>This task has already been completed</h1><p>It is no longer awaiting client confirmation. If you believe this is incorrect, contact Acadexa support.</p></div>
+ {% else %}
+  <span class="eyebrow">Client task review</span>
+  <h1>Review your completed task</h1>
+  <p>Please open and check the submitted work. Only mark it Well Done if the work meets your requirements.</p>
+  <div class="detail-facts">
+   <div><small>Task</small><b>{{ claim.title }}</b></div>
+   <div><small>Client reference</small><b>{{ claim.client_reference or 'Not provided' }}</b></div>
+   <div><small>Submitted by</small><b>{{ claim.worker_name }}</b></div>
+   <div><small>Submitted at</small><b>{{ claim.submitted_at or 'Not provided' }}</b></div>
+  </div>
+  {% if claim.submission_note %}<h3>Worker's submission note</h3><p>{{ claim.submission_note }}</p>{% endif %}
+  <h2>Submitted files</h2>
+  {% if files %}
+   <ul>{% for file in files %}<li><a href="{{ url_for('client_review_submission_file',token=request.view_args.token,kind=file.kind) }}">{{ file.label }} ↗</a></li>{% endfor %}</ul>
+  {% else %}<p class="muted">No downloadable submission file was attached. Contact Acadexa if you cannot review the work.</p>{% endif %}
+  <div class="notice"><strong>Important:</strong> Selecting Well Done confirms that you are satisfied with the submitted work. It creates a pending worker earning, but does not release payment. Acadexa's administrator retains final approval.</div>
+  {% if error %}<p class="notice notice-error">{{ error }}</p>{% endif %}
+  <form method="post" onsubmit="return confirm('Confirm that this task is Well Done? This action can only be completed once.');">
+   <button type="submit" class="btn btn-primary" {% if not files %}disabled{% endif %}>Mark as Well Done ✓</button>
+  </form>
+ {% endif %}
+</section>
+{% endblock %}

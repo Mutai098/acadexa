@@ -1,0 +1,13 @@
+/* Admin-only collapsible table headings and new-record indicators. */
+.admin-theme .admin-table-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.admin-theme .admin-table-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:38px;min-height:34px;padding:5px 9px;border:1px solid var(--line);border-radius:9px;background:#293247;color:#ffd477;cursor:pointer;font:inherit;font-weight:800;line-height:1}
+.admin-theme .admin-table-chevron{display:inline-block;font-size:22px;line-height:16px;transition:transform .18s ease}
+.admin-theme .admin-table-toggle[aria-expanded="false"] .admin-table-chevron{transform:rotate(-90deg)}
+.admin-theme .admin-table-new-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:11px;font-weight:900}
+.admin-theme .admin-table-new-count[hidden]{display:none}
+.admin-theme .admin-table-collapsed{display:none!important}
+.admin-theme tr.admin-new-record td{background:rgba(22,163,74,.12)!important}
+.admin-theme tr.admin-new-record td:first-child{box-shadow:inset 3px 0 #22c55e}
+.admin-theme .admin-link-new-dot{display:inline-block;width:8px;height:8px;margin-left:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.15);vertical-align:middle;flex:0 0 auto}
+.admin-theme .admin-table-toggle:focus-visible,.admin-theme a:focus-visible{outline:2px solid #22c55e;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.admin-theme .admin-table-chevron{transition:none}}

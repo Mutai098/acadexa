@@ -1,0 +1,9 @@
+ACADEXA WITHDRAWAL FLOW – SUCCESS CONFIRMATION AND INLINE PAYOUT SAVING
+
+- After a correct email verification code, the worker is shown a success dialog with a visible check mark and an OK button.
+- OK returns the worker to the My Earnings & Withdrawals page.
+- The confirmation clearly explains that the withdrawal request is submitted and awaiting administrator processing; it does not falsely mark the transfer as paid. Only the administrator's recorded payout confirmation marks a withdrawal Paid.
+- Saving Safaricom, Airtel or bank payout details now uses an asynchronous request. The withdrawal dialog remains open, entered amount/details remain on screen, and an inline message confirms success or failure.
+- Previously saved Kenyan mobile numbers are normalized for display to the local 10-digit 07xxxxxxxx format when the stored value was 2547xxxxxxxx or a 9-digit 7xxxxxxxx value.
+- Mobile numbers are still validated server-side as exactly 10 digits when saved or submitted.
+- Existing withdrawal verification, admin approval, payout references, balance reservations and paid-withdrawal allocation behavior are preserved.
